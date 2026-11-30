@@ -15,7 +15,13 @@
 
 artinq:Participant a rdfs:Class ;
     rdfs:label "Participant" ;
-    rdfs:comment "Personne qui fait l'exercice." ;
+    rdfs:comment "Personne qui fait les exercices. Commun à tous les exercices de la base : retrouvé par foaf:account (identifiant de connexion) et foaf:accountServiceHomepage (service : GitHub, Google, CAS paris 8)." ;
+    rdfs:domain o:Resource ;
+    vs:term_status "experimental" .
+
+artinq:Enquete a rdfs:Class ;
+    rdfs:label "Enquête" ;
+    rdfs:comment "Instance d'une enquête faite par un participant : elle regroupe les exercices qu'il fait (les réponses y sont reliées par dcterms:isPartOf)." ;
     rdfs:domain o:Resource ;
     vs:term_status "experimental" .
 
@@ -90,6 +96,18 @@ artinq:identifiant a rdf:Property ;
     rdfs:comment "Identifiant du compte chez ce fournisseur (ex. AntoineJarnoux pour github)." ;
     rdfs:domain o:Resource ;
     vs:term_status "experimental" .
+
+artinq:hasParticipant a rdf:Property ;
+    rdfs:label "a comme participant" ;
+    rdfs:comment "Relie une enquête au participant qui la fait." ;
+    rdfs:domain o:Resource ;
+    vs:term_status "experimental" .
+
+# Termes d'autres vocabulaires utilisés par l'exercice 1 (déjà dans la base) :
+#   foaf:account, foaf:accountServiceHomepage  → identifiant et service de connexion du participant
+#   dcterms:isPartOf                           → une passation fait partie d'une enquête
+#   dcterms:relation                           → exercices liés à l'exercice 1
+#   dcterms:creator                            → auteur d'un élément (« fournisseur:identifiant »), posé par le relais
 
 # ──────────────────────────────────────────────
 # PROPRIÉTÉS — Exercice

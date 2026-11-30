@@ -30,6 +30,7 @@
   [hidden] { display: none !important; }
   header { background: var(--panel); border-bottom: 1px solid var(--rule); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; }
   header h1 { margin: 0; font-size: 18px; }
+  .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
   .who { display: flex; align-items: center; gap: 10px; font-size: 14px; }
   .who img { width: 26px; height: 26px; border-radius: 50%; }
   main { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; display: grid; gap: 16px; }
@@ -38,26 +39,23 @@
   h3 { margin: 0 0 8px; font-size: 16px; }
   p { margin: 0 0 10px; }
   .hint { font-size: 14px; color: var(--soft); }
+  .kicker { font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: var(--soft); margin: 0 0 2px; }
   .fields { display: grid; gap: 10px; margin: 12px 0; }
-  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  @media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
   label { display: grid; gap: 4px; font-size: 14px; color: var(--soft); }
-  label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
-  input[type=text], input[type=email], input[type=password], input[type=url], select, textarea {
+  label.inline { display: flex; align-items: center; gap: 8px; }
+  input[type=text], select, textarea {
     font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; width: 100%;
   }
+  label.inline select { width: auto; padding: 4px 8px; font-size: 14px; }
   textarea { min-height: 90px; resize: vertical; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  button { font: inherit; font-size: 15px; border-radius: 6px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
-  button.ghost { background: transparent; color: var(--accent); }
+  button, a.btn { font: inherit; font-size: 15px; border-radius: 6px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); }
+  a.btn { display: inline-block; text-decoration: none; text-align: center; }
+  button.ghost, a.btn.ghost { background: transparent; color: var(--accent); }
   button.danger { background: transparent; color: var(--err); border-color: var(--err); }
   button.big { font-size: 17px; padding: 12px 20px; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  details { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 14px; }
-  summary { cursor: pointer; color: var(--accent); font-size: 15px; }
-  details .fields { margin-bottom: 0; }
-  .method { border: 1px solid var(--rule); border-radius: 8px; padding: 12px; margin-top: 10px; }
   .msg { border-radius: 8px; padding: 10px 12px; font-size: 15px; border: 1px solid var(--rule); background: var(--panel); }
   .msg.ok { border-color: var(--ok); color: var(--ok); }
   .msg.err { border-color: var(--err); color: var(--err); }
@@ -68,8 +66,9 @@
   .item .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .item .pics img, .item .pics .none { width: 100%; aspect-ratio: 1; object-fit: contain; background: var(--sheet); border: 1px solid var(--rule); border-radius: 4px; }
   .item .pics .none { display: grid; place-items: center; font-size: 12px; color: #8a93a3; }
-  .item blockquote { margin: 0; padding: 4px 10px; border-left: 3px solid var(--rule); white-space: pre-wrap; }
+  .item blockquote { margin: 0; padding: 4px 10px; border-inline-start: 3px solid var(--rule); white-space: pre-wrap; }
   .empty { color: var(--soft); text-align: center; padding: 16px 0; }
+  .list .empty { grid-column: 1 / -1; }
   .tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
   .tools button { padding: 6px 10px; font-size: 14px; background: transparent; color: var(--ink); border-color: var(--rule); }
   .tools button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -81,6 +80,22 @@
   #google-button { min-height: 44px; }
   .visitor { margin: 18px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); }
   button.link { background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; font-size: 15px; }
+  .enq-list { display: grid; gap: 10px; margin: 14px 0 16px; }
+  .enq { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+  .exos { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+  .exo { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; align-items: center; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; }
+  .exo.related { border-color: var(--accent); }
+  .exo .by { font-size: 14px; color: var(--soft); }
+  @media (max-width: 560px) { .exo { grid-template-columns: minmax(0, 1fr) auto; } .exo > :last-child { grid-column: 1 / -1; } }
+  .badge { display: inline-block; font-size: 13px; border-radius: 999px; padding: 1px 10px; border: 1px solid var(--rule); white-space: nowrap; }
+  .badge.done { color: var(--ok); border-color: var(--ok); }
+  .badge.todo { color: var(--soft); }
+  .badge.rel { color: var(--accent); border-color: var(--accent); }
+  .enq-line { font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+  .enq-line strong { color: var(--ink); }
+  .related-line { font-size: 14px; margin: 14px 0 0; }
+  .related-line a { margin-inline-end: 10px; }
+  #scope-wrap { margin-top: 14px; }
   .boards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   @media (max-width: 700px) { .boards { grid-template-columns: minmax(0, 1fr); } }
   .board { display: grid; gap: 6px; min-width: 0; }
@@ -90,15 +105,19 @@
   .confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 14px; }
   footer { text-align: center; font-size: 13px; color: var(--soft); padding: 0 16px 24px; }
 </style>
+<script src="i18n.js"></script>
 </head>
 <body>
 
 <header>
-  <h1>Exercice 1 — Draw It Like You See It</h1>
-  <div class="who" id="who" hidden>
-    <img id="who-avatar" alt="" hidden>
-    <span id="who-name"></span>
-    <button class="ghost" id="btn-logout">Se déconnecter</button>
+  <h1 data-i18n="app.title">Exercice 1 — Dessine-le comme tu le vois</h1>
+  <div class="head-right">
+    <label class="inline"><span data-i18n="lang.label">Langue</span> <select id="f-lang"></select></label>
+    <div class="who" id="who" hidden>
+      <img id="who-avatar" alt="" hidden>
+      <span id="who-name"></span>
+      <button class="ghost" id="btn-logout">Se déconnecter</button>
+    </div>
   </div>
 </header>
 
@@ -107,47 +126,72 @@
 
   <!-- ÉCRAN 1 : connexion -->
   <section class="card" id="screen-login">
-    <h2>Connexion</h2>
-    <p class="hint">Connecte-toi avec un de ces comptes pour faire l'exercice : tu n'as rien d'autre à remplir.</p>
+    <h2 data-i18n="login.title">Connexion</h2>
+    <p class="hint" data-i18n="login.hint">Connecte-toi avec un de ces comptes pour faire l'exercice : tu n'as rien d'autre à remplir.</p>
     <div class="methods">
-      <button class="big" id="btn-github-oauth">Se connecter avec GitHub</button>
+      <button class="big" id="btn-github-oauth" data-i18n="login.github">Se connecter avec GitHub</button>
       <div id="google-button"></div>
       <p class="hint" id="google-hint" hidden></p>
-      <button class="big ghost" id="btn-cas">Se connecter avec l'université (Paris 8)</button>
+      <button class="big ghost" id="btn-cas" data-i18n="login.cas">Se connecter avec l'université (Paris 8)</button>
     </div>
-    <p class="visitor"><button class="link" id="btn-visitor">Voir les réponses sans compte</button> <span class="hint">(lecture seule)</span></p>
+    <p class="visitor"><button class="link" id="btn-visitor" data-i18n="login.visitor">Voir les réponses sans compte</button> <span class="hint" data-i18n="login.readonly">(lecture seule)</span></p>
   </section>
 
-  <!-- ÉCRAN 2 : mes réponses -->
+  <!-- ÉCRAN 2 : mes enquêtes (choisir ou créer l'enquête en cours) -->
+  <section class="card" id="screen-enquetes" hidden>
+    <h2 data-i18n="enq.title">Mes enquêtes</h2>
+    <p class="hint" data-i18n="enq.hint">Une enquête regroupe les exercices du vademecum que tu fais.</p>
+    <div class="enq-list" id="enq-list"></div>
+    <button class="big" id="btn-enq-new" data-i18n="enq.new">Nouvelle enquête</button>
+  </section>
+
+  <!-- ÉCRAN 3 : enquête en cours (exercices faits / à faire) -->
+  <section class="card" id="screen-dash" hidden>
+    <p class="kicker" data-i18n="dash.current">Enquête en cours</p>
+    <h2 id="dash-title"></h2>
+    <div class="row"><button class="ghost" id="btn-enq-change" data-i18n="dash.change">Changer d'enquête</button></div>
+    <p class="hint" style="margin-top:12px" data-i18n="dash.hint">Les exercices du vademecum dans la base commune.</p>
+    <ul class="exos" id="exos"></ul>
+    <div class="note" id="author-box" hidden>
+      <h3 data-i18n="author.title">Fiche de l'exercice 1 dans Omeka</h3>
+      <p data-i18n="author.hint"></p>
+      <p id="author-state"></p>
+      <button id="btn-sync" data-i18n="author.sync">Mettre à jour la fiche dans Omeka</button>
+    </div>
+  </section>
+
+  <!-- ÉCRAN 4 : exercice 1, mes réponses -->
   <section class="card" id="screen-home" hidden>
+    <p class="enq-line" id="enq-line" hidden><span data-i18n="home.inquiry">Enquête :</span> <strong id="enq-name"></strong> <button class="link" id="btn-to-dash" data-i18n="home.toDash">Retour à l'enquête</button></p>
     <h2 id="home-title">Mes réponses</h2>
-    <p class="hint">Chaque fois que tu fais l'exercice, tes 2 dessins et ta phrase sont enregistrés ensemble. Tu peux le refaire plus tard pour voir comment ta vision évolue.</p>
+    <p class="hint" data-i18n="home.hint">Chaque fois que tu fais l'exercice, tes 2 dessins et ta phrase sont enregistrés ensemble.</p>
     <p class="note" id="ro-note" hidden></p>
-    <button class="big" id="btn-new">Faire l'exercice</button>
+    <button class="big" id="btn-new" data-i18n="home.new">Faire l'exercice</button>
+    <label class="inline" id="scope-wrap"><span data-i18n="home.scope">Afficher</span> <select id="f-scope"></select></label>
     <div class="list" id="list"></div>
-    <label class="check" id="all-wrap" style="margin-top:14px;font-size:14px"><input type="checkbox" id="f-all"> Voir aussi les réponses des autres</label>
+    <p class="related-line" id="related" hidden></p>
   </section>
 
-  <!-- ÉCRAN 3 : faire / modifier l'exercice -->
+  <!-- ÉCRAN 5 : faire / modifier l'exercice -->
   <section class="card" id="screen-edit" hidden>
     <h2 id="edit-title">Faire l'exercice</h2>
     <p id="consigne"></p>
 
-    <div class="tools" role="toolbar" aria-label="Outils de dessin">
+    <div class="tools" role="toolbar" data-i18n-aria="tools.label" aria-label="Outils de dessin">
       <span id="colors" class="row"></span>
-      <button type="button" id="btn-eraser" aria-pressed="false">Gomme</button>
+      <button type="button" id="btn-eraser" aria-pressed="false" data-i18n="tools.eraser">Gomme</button>
     </div>
 
     <div class="boards">
       <div class="board" id="board-1">
         <h3 class="q"></h3>
         <div class="square"><canvas width="900" height="900"></canvas></div>
-        <div class="row"><button type="button" class="ghost" data-act="undo">Annuler le dernier trait</button><button type="button" class="ghost" data-act="clear">Tout effacer</button></div>
+        <div class="row"><button type="button" class="ghost" data-act="undo" data-i18n="board.undo">Annuler le dernier trait</button><button type="button" class="ghost" data-act="clear" data-i18n="board.clear">Tout effacer</button></div>
       </div>
       <div class="board" id="board-2">
         <h3 class="q"></h3>
         <div class="square"><canvas width="900" height="900"></canvas></div>
-        <div class="row"><button type="button" class="ghost" data-act="undo">Annuler le dernier trait</button><button type="button" class="ghost" data-act="clear">Tout effacer</button></div>
+        <div class="row"><button type="button" class="ghost" data-act="undo" data-i18n="board.undo">Annuler le dernier trait</button><button type="button" class="ghost" data-act="clear" data-i18n="board.clear">Tout effacer</button></div>
       </div>
     </div>
 
@@ -155,25 +199,19 @@
       <label><span id="q3"></span>
         <textarea id="f-texte"></textarea>
       </label>
-      <label>Quand fais-tu l'exercice ?
-        <select id="f-moment">
-          <option>Avant les autres exercices</option>
-          <option>Après le bloc 02</option>
-          <option>Après le bloc 03</option>
-          <option>Après le bloc 04</option>
-          <option>À la fin de l'enquête</option>
-        </select>
+      <label><span data-i18n="edit.when">Quand fais-tu l'exercice ?</span>
+        <select id="f-moment"></select>
       </label>
     </div>
     <div class="row">
-      <button class="big" id="btn-save">Enregistrer</button>
-      <button class="ghost" id="btn-cancel">Annuler</button>
+      <button class="big" id="btn-save" data-i18n="edit.save">Enregistrer</button>
+      <button class="ghost" id="btn-cancel" data-i18n="edit.cancel">Annuler</button>
       <span class="hint" id="progress"></span>
     </div>
   </section>
 </main>
 
-<footer><a href="https://github.com/AntoineJarnoux/ArtificialInquiries_1">Code sur GitHub</a> · données via l'<a href="https://omeka.org/s/docs/developer/api/">API Omeka S</a></footer>
+<footer><a href="https://github.com/AntoineJarnoux/ArtificialInquiries_1" data-i18n="footer.code">Code sur GitHub</a> · <a href="https://omeka.org/s/docs/developer/api/" data-i18n="footer.data">données via l'API Omeka S</a></footer>
 
 <script>
 (() => {
@@ -193,13 +231,21 @@
   const GITHUB_CALLBACK = 'https://antoinejarnoux.github.io/ArtificialInquiries_1/response.html';
   const PREFIX = 'artinq';
   // Termes du vocabulaire commun artinq utilisés par cette page
-  const TERMS = ['pseudo', 'dateInscription', 'fournisseur', 'identifiant', 'numero', 'consigne', 'aPourQuestion',
+  const TERMS = ['pseudo', 'dateInscription', 'fournisseur', 'identifiant', 'numero', 'titre', 'bloc', 'consigne', 'aPourQuestion',
     'ordre', 'libelle', 'type', 'date', 'moment', 'realiseePar', 'porteSur', 'aPourReponse', 'repondA',
-    'dateModification', 'aPourTrait', 'texte', 'outil', 'couleur', 'epaisseur', 'points'];
-  const CLASSES = ['Participant', 'Exercice', 'Question', 'Passation', 'ReponseDessin', 'ReponseTexte', 'Trait'];
-  // Modèles de ressource de cet exercice dans la base commune (« Ex1 Participant », « Ex1 Passation »…)
+    'dateModification', 'aPourTrait', 'texte', 'outil', 'couleur', 'epaisseur', 'points', 'hasParticipant'];
+  const CLASSES = ['Participant', 'Exercice', 'Question', 'Passation', 'ReponseDessin', 'ReponseTexte', 'Trait', 'Enquete'];
+  const OTHER_TERMS = ['foaf:account', 'foaf:accountServiceHomepage', 'dcterms:title', 'dcterms:isPartOf', 'dcterms:relation'];
+  // Participant commun à tous les exercices (format de l'item 381 de la base) : mêmes noms de service que lib/accounts.mjs
+  const SERVICE = { github: 'GitHub', google: 'Google', cas: 'CAS paris 8' };
+  const SERVICE_TITLE = { github: 'GitHub', google: 'Google', cas: 'CAS Paris 8' };
+  // Auteur de l'exercice (comme EX1_AUTHORS dans le relais) : peut mettre à jour la fiche « Exercice 1 » dans la base
+  const AUTHORS = ['github:antoinejarnoux'];
+  // Exercices liés à l'exercice 1 (dcterms:relation sur la fiche « Exercice 1 »)
+  const RELATED = ['2.a', '2.b', '3.a', '5', '11'];
+  // Modèles de ressource de cet exercice dans la base commune (« Ex1 Passation »…)
   const TPL = 'Ex1 ';
-  const WRITES = ['Participant', 'Passation', 'ReponseDessin', 'ReponseTexte', 'Trait'];
+  const WRITES = ['Passation', 'ReponseDessin', 'ReponseTexte', 'Trait'];
   // Modèles « Ex1 … » (mêmes définitions que le dossier resource-template/) : [terme, obligatoire, type, libellé]
   const TEMPLATES = [
     {"label": "Ex1 Exercice", "cls": "Exercice", "title": "artinq:titre", "desc": "artinq:consigne", "props": [["artinq:numero", true, "literal", null], ["artinq:titre", true, "literal", null], ["artinq:bloc", false, "literal", null], ["artinq:consigne", false, "literal", null], ["artinq:aPourQuestion", false, "resource:item", null]]},
@@ -217,15 +263,81 @@
     { ordre: '3', libelle: 'En quelques mots, que fais-tu ?', type: 'TEXTE' },
   ];
   const COLORS = ['#232a38', '#c0392b', '#2463eb', '#2e8b57', '#e0a100'];
-  const MOMENT_DEFAUT = 'Avant les autres exercices';
+  // Moment de la passation : valeur enregistrée dans la base (en français), libellé affiché traduit (moment.1 … moment.5)
+  const MOMENTS = ['Avant les autres exercices', 'Après le bloc 02', 'Après le bloc 03', 'Après le bloc 04', "À la fin de l'enquête"];
 
   const $ = id => document.getElementById(id);
   const S = {
-    settings: { ...DEFAULTS }, meta: null, canWrite: false,
-    user: null, session: null, participantId: null,   // session : jeton signé par le relais après la connexion
-    list: [], editing: null,
+    lang: 'fr', settings: { ...DEFAULTS }, meta: null, canWrite: false,
+    user: null, session: null,          // session : jeton signé par le relais après la connexion
+    participantId: null, legacyIds: [], // participant commun, et anciens participants « Ex1 Participant » de la même personne
+    enquetes: [], enquete: null,        // enquêtes de la personne, enquête en cours
+    exos: null, done: null,             // exercices de la base, exercices faits dans l'enquête en cours
+    list: [], editing: null, screen: 'login',
     tool: { outil: 'CRAYON', couleur: COLORS[0], epaisseur: 7 },
   };
+
+  // ── Langues ───────────────────────────────────────────────────
+  const I18N = window.AI1_I18N || { languages: [{ code: 'fr', name: 'Français' }], strings: { fr: {} } };
+  const LANGS = I18N.languages.map(l => l.code);
+  function t(key, vars = {}) {
+    const s = I18N.strings;
+    const str = (s[S.lang] && s[S.lang][key]) ?? (s.en && s.en[key]) ?? (s.fr && s.fr[key]) ?? key;
+    return String(str).replace(/\{(\w+)\}/g, (m, k) => vars[k] !== undefined ? vars[k] : m);
+  }
+  function pickLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    // Langue donnée dans l'adresse (lien depuis un autre exercice) : gardée aussi pour le retour de connexion
+    if (q && LANGS.includes(q)) { try { localStorage.setItem('ai1.lang', q); } catch (e) {} return q; }
+    try { const s = localStorage.getItem('ai1.lang'); if (s && LANGS.includes(s)) return s; } catch (e) {}
+    for (const l of (navigator.languages || [navigator.language || ''])) {
+      const c = String(l).slice(0, 2).toLowerCase();
+      if (LANGS.includes(c)) return c;
+    }
+    return 'en';
+  }
+  function setupLangSelect() {
+    const sel = $('f-lang');
+    for (const l of I18N.languages) { const o = document.createElement('option'); o.value = l.code; o.textContent = l.name; o.lang = l.code; sel.append(o); }
+    sel.onchange = () => {
+      S.lang = sel.value;
+      try { localStorage.setItem('ai1.lang', S.lang); } catch (e) {}
+      setUrlParams(true);
+      applyLang();
+    };
+  }
+  function applyLang() {
+    const L = I18N.languages.find(l => l.code === S.lang) || {};
+    document.documentElement.lang = S.lang;
+    document.documentElement.dir = L.dir || 'ltr';
+    document.title = 'Artificial Inquiries — ' + t('app.title');
+    $('f-lang').value = S.lang;
+    // (si i18n.js n'a pas pu être chargé, les textes français écrits dans la page restent)
+    document.querySelectorAll('[data-i18n]').forEach(el => { const v = t(el.dataset.i18n); if (v !== el.dataset.i18n) el.textContent = v; });
+    document.querySelectorAll('[data-i18n-aria]').forEach(el => { const v = t(el.dataset.i18nAria); if (v !== el.dataset.i18nAria) el.setAttribute('aria-label', v); });
+    [...$('f-moment').options].forEach(o => { o.textContent = momentLabel(o.value); });
+    $('colors').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-label', t('tools.color', { n: i + 1 })));
+    // Contenu des écrans
+    show(S.screen);
+    if (S.screen === 'login') renderGoogle();
+    if (S.screen === 'enquetes') renderEnquetes();
+    if (S.screen === 'dash') renderDash();
+    if (S.screen === 'home') { applyMode(); setupScope(); renderHomeExtras(); renderList(); }
+    if (S.screen === 'edit') fillEditLabels();
+  }
+  const momentLabel = v => { const i = MOMENTS.indexOf(v); return i >= 0 ? t('moment.' + (i + 1)) : v; };
+  // Valeur d'une propriété dans la langue de la page (balise @language), sinon null
+  const inLang = (item, term) => { const v = (item && item[term] || []).find(x => x['@language'] === S.lang); return v ? v['@value'] : null; };
+  // Adresse de la page : enquête en cours et langue, pour les garder en passant d'un exercice à l'autre
+  function setUrlParams(withLang) {
+    try {
+      const u = new URL(location.href);
+      ['code', 'state', 'ticket', 'error', 'error_description', 'error_uri'].forEach(k => u.searchParams.delete(k));
+      if (S.enquete) u.searchParams.set('enquete', S.enquete.id); else u.searchParams.delete('enquete');
+      if (withLang || u.searchParams.has('lang') || S.enquete) u.searchParams.set('lang', S.lang);
+      history.replaceState(null, '', u);
+    } catch (e) {}
+  }
 
   // ── Mémoire du navigateur (onglet seulement : effacée quand on le ferme) ──
   const store = {
@@ -249,6 +361,7 @@
     box.append(d);
     if (kind === 'ok') msgTimer = setTimeout(() => box.replaceChildren(), 4000);
   }
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   // ── API Omeka S ───────────────────────────────────────────────
   // Tout passe par le relais api/omk : il lit la base commune, et il écrit avec la clé rangée dans Vercel
@@ -292,6 +405,7 @@
   const val = (item, term) => (item[term] && item[term][0] && item[term][0]['@value'] !== undefined) ? item[term][0]['@value'] : '';
   const links = (item, term) => (item[term] || []).filter(v => v.value_resource_id).map(v => v.value_resource_id);
   const linkTitle = (item, term) => (item[term] && item[term][0] && item[term][0].display_title) || '';
+  const firstUrl = (item, term) => (item[term] || []).map(v => v['@id'] || v['@value']).find(Boolean) || '';
   function lit(term, v) {
     const pid = S.meta.P[term];
     if (!pid) throw new Error('Propriété ' + term + ' absente dans Omeka S');
@@ -301,6 +415,13 @@
     const pid = S.meta.P[term];
     if (!pid) throw new Error('Propriété ' + term + ' absente dans Omeka S');
     return { [term]: ids.map(id => ({ type: 'resource', property_id: pid, value_resource_id: id })) };
+  }
+  // Une valeur par langue (balise @language), à partir des textes de i18n.js
+  function multi(term, key, order = LANGS) {
+    const pid = S.meta.P[term];
+    if (!pid) throw new Error('Propriété ' + term + ' absente dans Omeka S');
+    return { [term]: order.filter(l => I18N.strings[l] && I18N.strings[l][key])
+      .map(l => ({ type: 'literal', property_id: pid, '@value': I18N.strings[l][key], '@language': l })) };
   }
   function newItem(cls, ...values) {
     const rt = S.meta.RT[TPL + cls], c = S.meta.C[cls];
@@ -386,22 +507,23 @@
 
   // ── Vocabulaire, modèles et exercice 1 dans Omeka S ──────────
   async function loadMeta() {
-    const [pa, pd, cls, rts] = await Promise.all([
+    const [pa, pd, pf, cls, rts] = await Promise.all([
       api('properties', { params: { vocabulary_prefix: PREFIX, per_page: 500 } }),
       api('properties', { params: { vocabulary_prefix: 'dcterms', per_page: 500 } }),
+      api('properties', { params: { vocabulary_prefix: 'foaf', per_page: 500 } }),
       api('resource_classes', { params: { vocabulary_prefix: PREFIX, per_page: 500 } }),
       api('resource_templates', { params: { per_page: 500 } }),
     ]);
     const M = { P: {}, C: {}, RT: {} };
-    [...pa, ...pd].forEach(p => M.P[p['o:term']] = p['o:id']);
+    [...pa, ...pd, ...pf].forEach(p => M.P[p['o:term']] = p['o:id']);
     cls.forEach(c => M.C[c['o:local_name']] = c['o:id']);
     rts.forEach(r => M.RT[r['o:label']] = r['o:id']);
-    const noP = TERMS.filter(t => !M.P[PREFIX + ':' + t]);
-    if (noP.length) throw new Error('Propriétés absentes du vocabulaire « ' + PREFIX + ' » de cet Omeka S : ' + noP.join(', ') + '.');
+    const noP = TERMS.filter(t => !M.P[PREFIX + ':' + t]).map(t => PREFIX + ':' + t).concat(OTHER_TERMS.filter(t => !M.P[t]));
+    if (noP.length) throw new Error('Propriétés absentes de cet Omeka S : ' + noP.join(', ') + '.');
     const noC = CLASSES.filter(c => !M.C[c]);
     if (noC.length) throw new Error('Classes absentes du vocabulaire « ' + PREFIX + ' » de cet Omeka S : ' + noC.join(', ') + '.');
     S.meta = M;
-    if (CLASSES.some(c => !M.RT[TPL + c])) {
+    if (TEMPLATES.some(t => !M.RT[t.label])) {
       if (!S.canWrite) throw new Error("Les modèles « Ex1 … » ne sont pas encore dans la base commune.");
       await installTemplates(M);
     }
@@ -426,11 +548,13 @@
     }
     const qs = await Promise.all(qIds.map(id => api('items/' + id)));
     qs.sort((a, b) => Number(val(a, PREFIX + ':ordre')) - Number(val(b, PREFIX + ':ordre')));
-    M.questions = qs.map(q => ({ id: q['o:id'], libelle: val(q, PREFIX + ':libelle'), type: val(q, PREFIX + ':type') }));
+    M.questions = qs.map(q => ({ id: q['o:id'], item: q, ordre: val(q, PREFIX + ':ordre'), libelle: val(q, PREFIX + ':libelle'), type: val(q, PREFIX + ':type') }));
     M.qDessin = M.questions.filter(q => q.type === 'DESSIN');
     M.qTexte = M.questions.find(q => q.type === 'TEXTE');
     if (M.qDessin.length < 2 || !M.qTexte) throw new Error("L'exercice 1 doit avoir 2 questions DESSIN et 1 question TEXTE.");
   }
+  // Libellé d'une question dans la langue de la page : valeur balisée dans la base, sinon i18n.js, sinon la valeur de la base
+  const qLabel = q => inLang(q.item, PREFIX + ':libelle') || (I18N.strings[S.lang] && I18N.strings[S.lang]['q' + q.ordre]) || q.libelle;
 
   // Charge le vocabulaire, les modèles et l'exercice. Une personne connectée (session du relais) peut écrire.
   async function connect() {
@@ -445,14 +569,16 @@
     store.set('user', user); store.set('session', S.session);
     await connect();
     await attachParticipant();
-    showHome();
-    say('Bonjour ' + user.name + ' !');
+    say(t('msg.hello', { name: user.name }));
+    await afterLogin();
   }
   // Se déconnecter = oublier la session, et fermer aussi celle du CAS si on venait de là
   function signOut() {
     const wasCas = S.user && S.user.provider === 'cas';
-    S.user = null; S.session = null; S.participantId = null; S.canWrite = false;
-    store.del('user'); store.del('session');
+    S.user = null; S.session = null; S.participantId = null; S.legacyIds = []; S.canWrite = false;
+    S.enquete = null; S.enquetes = []; S.done = null;
+    ['user', 'session', 'enquete', 'screen'].forEach(k => store.del(k));
+    setUrlParams();
     try { if (window.google && google.accounts) google.accounts.id.disableAutoSelect(); } catch (e) {}
     if (wasCas) { location.href = S.settings.cas.replace(/\/+$/, '') + '/logout?service=' + encodeURIComponent(serviceUrl()); return; }
     showLogin();
@@ -463,7 +589,7 @@
     S.user = { provider: 'visiteur', id: '', name: 'Visiteur' }; S.session = null;
     store.set('user', S.user); store.del('session');
     await connect();
-    S.participantId = null;
+    S.participantId = null; S.legacyIds = []; S.enquete = null;
     showHome();
   }
 
@@ -489,20 +615,26 @@
 
   // 2) Google : bouton Google Identity Services, puis le relais fait vérifier le jeton par Google et donne la session
   let gisLoaded = false;
+  function renderGoogle() {
+    if (!gisLoaded) return;
+    try {
+      $('google-button').replaceChildren();
+      google.accounts.id.renderButton($('google-button'), { theme: 'outline', size: 'large', text: 'signin_with', locale: S.lang, width: Math.min(360, $('google-button').clientWidth || 360) });
+    } catch (e) {}
+  }
   function initGoogle() {
     const cid = S.settings.google, hint = $('google-hint');
     $('google-button').replaceChildren();
     const oops = msg => { hint.textContent = msg; hint.hidden = false; };
-    const render = () => {
-      try {
-        google.accounts.id.initialize({ client_id: cid, callback: onGoogleCredential });
-        google.accounts.id.renderButton($('google-button'), { theme: 'outline', size: 'large', text: 'signin_with', locale: 'fr', width: Math.min(360, $('google-button').clientWidth || 360) });
-      } catch (e) { oops('Google : ' + e.message); }
-    };
-    if (gisLoaded) return render();
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
-    s.onload = () => { gisLoaded = true; render(); };
+    s.onload = () => {
+      try {
+        google.accounts.id.initialize({ client_id: cid, callback: onGoogleCredential });
+        gisLoaded = true;
+        renderGoogle();
+      } catch (e) { oops('Google : ' + e.message); }
+    };
     s.onerror = () => oops('Impossible de charger la connexion Google.');
     document.head.append(s);
   }
@@ -515,7 +647,7 @@
       const g = await r.json().catch(() => ({}));
       if (!r.ok || !g.token) throw new Error(g.error || 'Google a refusé la connexion.');
       await signIn({ provider: 'google', id: g.sub, name: g.name, avatar: g.avatar }, g.token);
-    } catch (e) { showLogin(); say('Connexion Google impossible : ' + e.message, 'err'); }
+    } catch (e) { showLogin(); say(t('err.google', { e: e.message }), 'err'); }
   }
 
   // 3) CAS : page de connexion de l'université, puis vérification du ticket par le relais (qui donne la session)
@@ -537,22 +669,215 @@
     await signIn({ provider: 'cas', id: user, name: user }, j.token);
   }
 
-  // Le compte devient un item Participant (artinq:fournisseur + artinq:identifiant)
+  // ── Participant commun à tous les exercices ───────────────────
+  // Même format que l'item 381 de la base : classe Participant, foaf:account (identifiant de connexion)
+  // et foaf:accountServiceHomepage (service). On le retrouve s'il existe déjà (créé par un autre exercice), sinon on le crée.
   async function attachParticipant() {
-    S.participantId = null;
+    S.participantId = null; S.legacyIds = [];
     if (!S.user || S.user.provider === 'visiteur') return;
-    const found = await api('items', { params: {
-      resource_template_id: S.meta.RT[TPL + 'Participant'],
-      'property[0][property]': S.meta.P[PREFIX + ':identifiant'], 'property[0][type]': 'eq', 'property[0][text]': String(S.user.id),
+    const P = S.meta.P, id = String(S.user.id), svc = SERVICE[S.user.provider];
+    const findShared = () => api('items', { params: {
+      resource_class_id: S.meta.C.Participant, sort_by: 'id', sort_order: 'asc',
+      'property[0][property]': P['foaf:account'], 'property[0][type]': 'eq', 'property[0][text]': id,
       'property[1][joiner]': 'and',
-      'property[1][property]': S.meta.P[PREFIX + ':fournisseur'], 'property[1][type]': 'eq', 'property[1][text]': S.user.provider,
+      'property[1][property]': P['foaf:accountServiceHomepage'], 'property[1][type]': 'eq', 'property[1][text]': svc,
     } });
-    if (found.length) { S.participantId = found[0]['o:id']; return; }
+    // Anciens participants de cet exercice (modèle « Ex1 Participant », artinq:fournisseur + artinq:identifiant)
+    const legacy = S.meta.RT[TPL + 'Participant'] ? await api('items', { params: {
+      resource_template_id: S.meta.RT[TPL + 'Participant'],
+      'property[0][property]': P[PREFIX + ':identifiant'], 'property[0][type]': 'eq', 'property[0][text]': id,
+      'property[1][joiner]': 'and',
+      'property[1][property]': P[PREFIX + ':fournisseur'], 'property[1][type]': 'eq', 'property[1][text]': S.user.provider,
+    } }).catch(() => []) : [];
+    const shared = await findShared();
+    if (shared.length) {
+      S.participantId = shared[0]['o:id'];
+      S.legacyIds = legacy.map(x => x['o:id']).filter(x => x !== S.participantId);
+      return;
+    }
     if (!S.canWrite) return;
-    const p = await createItem(newItem('Participant',
-      lit(PREFIX + ':pseudo', S.user.name), lit(PREFIX + ':dateInscription', today()),
-      lit(PREFIX + ':fournisseur', S.user.provider), lit(PREFIX + ':identifiant', S.user.id)));
-    S.participantId = p['o:id'];
+    // Un ancien participant à soi devient le participant commun (on lui ajoute foaf:account et foaf:accountServiceHomepage)
+    const own = legacy.find(x => (x['dcterms:creator'] || []).some(v => v['@value'] === ownerTag()));
+    if (own) {
+      await updateItem(own['o:id'], lit('foaf:account', id), lit('foaf:accountServiceHomepage', svc));
+      S.participantId = own['o:id'];
+      S.legacyIds = legacy.map(x => x['o:id']).filter(x => x !== S.participantId);
+      return;
+    }
+    S.legacyIds = legacy.map(x => x['o:id']);
+    const data = Object.assign({ 'o:resource_class': { 'o:id': S.meta.C.Participant } },
+      lit('dcterms:title', id + ' - ' + SERVICE_TITLE[S.user.provider]), lit('foaf:account', id), lit('foaf:accountServiceHomepage', svc),
+      lit(PREFIX + ':pseudo', S.user.name), lit(PREFIX + ':dateInscription', today()));
+    try { S.participantId = (await createItem(data))['o:id']; }
+    catch (e) {
+      // Créé entre-temps (autre onglet) : le relais refuse le doublon, on le relit
+      const again = e.status === 409 ? await findShared() : [];
+      if (!again.length) throw e;
+      S.participantId = again[0]['o:id'];
+    }
+  }
+  const myIds = () => [S.participantId, ...S.legacyIds].filter(Boolean);
+
+  // ── Enquêtes (format de l'item 380 : titre + artinq:hasParticipant) ──
+  async function loadEnquetes() {
+    if (!S.participantId) return [];
+    const items = await api('items', { params: {
+      resource_class_id: S.meta.C.Enquete, sort_by: 'created', sort_order: 'desc', per_page: 100,
+      'property[0][property]': S.meta.P[PREFIX + ':hasParticipant'], 'property[0][type]': 'res', 'property[0][text]': S.participantId,
+    } });
+    return items.map(e => ({ id: e['o:id'], title: e['o:title'] || val(e, 'dcterms:title') || '#' + e['o:id'] }));
+  }
+  // Après la connexion : l'enquête demandée dans l'adresse (?enquete=…) ou celle de l'onglet, sinon le choix
+  async function afterLogin({ restore = false } = {}) {
+    const wanted = store.get('enqueteWanted');
+    store.del('enqueteWanted');
+    if (!S.participantId) return showHome();
+    const saved = store.get('enquete');
+    const id = wanted || (saved && saved.id);
+    S.enquetes = await loadEnquetes();
+    const e = id && S.enquetes.find(x => String(x.id) === String(id));
+    if (e) {
+      S.enquete = e; store.set('enquete', e); setUrlParams();
+      // Venu d'un autre exercice (lien avec ?enquete=) : directement l'exercice 1 dans cette enquête
+      if (wanted || (restore && store.get('screen') === 'home')) return showHome();
+      return showDash();
+    }
+    S.enquete = null; store.del('enquete'); setUrlParams();
+    showEnquetes();
+    if (wanted) say(t('enq.notMine'), 'warn');
+  }
+  async function showEnquetes(reload = false) {
+    if (reload) S.enquetes = await loadEnquetes();
+    show('enquetes');
+    renderEnquetes();
+  }
+  function renderEnquetes() {
+    const box = $('enq-list');
+    box.replaceChildren();
+    if (!S.enquetes.length) box.append(el('p', 'empty', t('enq.empty')));
+    for (const e of S.enquetes) {
+      const row = el('div', 'enq');
+      row.append(el('span', null, e.title));
+      const b = el('button', e.id === (S.enquete && S.enquete.id) ? null : 'ghost', t('enq.choose'));
+      b.onclick = guard(() => chooseEnquete(e));
+      row.append(b);
+      box.append(row);
+    }
+    $('btn-enq-new').hidden = !S.canWrite || !S.participantId;
+  }
+  async function createEnquete() {
+    const d = new Date();
+    const date = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
+    const data = Object.assign({ 'o:resource_class': { 'o:id': S.meta.C.Enquete } },
+      lit('dcterms:title', 'Enquête faite par ' + S.user.name + ' le ' + date), link(PREFIX + ':hasParticipant', [S.participantId]));
+    const e = await createItem(data);
+    const item = { id: e['o:id'], title: e['o:title'] || val(e, 'dcterms:title') };
+    S.enquetes.unshift(item);
+    say(t('enq.created'));
+    await chooseEnquete(item);
+  }
+  async function chooseEnquete(e) {
+    S.enquete = e; S.done = null;
+    store.set('enquete', e);
+    setUrlParams();
+    await showDash();
+  }
+
+  // ── Enquête en cours : exercices de la base, faits ou à faire ──
+  const exNum = x => val(x, PREFIX + ':numero') || String(x['o:title'] || val(x, 'dcterms:title')).replace(/^\s*Exercice\s*/i, '').trim();
+  const numKey = n => { const m = String(n).match(/^(\d+)(?:\.(.*))?$/); return m ? [Number(m[1]), m[2] || ''] : [999, String(n)]; };
+  const byNum = (a, b) => { const x = numKey(a.num), y = numKey(b.num); return x[0] - y[0] || x[1].localeCompare(y[1]); };
+  // « Exercice 2.a » : numéro isolé pour qu'il reste « 2.a » dans une page de droite à gauche (arabe)
+  const exTitle = num => t('dash.exercise', { n: '\u2066' + num + '\u2069' });
+  async function loadExos() {
+    const items = await api('items', { params: { resource_class_id: S.meta.C.Exercice, per_page: 100 } });
+    return items.map(x => ({ id: x['o:id'], num: exNum(x), url: firstUrl(x, PREFIX + ':aPourExemple'), who: val(x, 'bibo:editor'),
+      isEx1: x['o:id'] === S.meta.exercice['o:id'] })).sort(byNum);
+  }
+  // Un exercice est fait quand un de ses éléments (artinq:porteSur → l'exercice) est relié à l'enquête (dcterms:isPartOf)
+  async function loadDone() {
+    const items = await api('items', { params: { per_page: 500,
+      'property[0][property]': S.meta.P['dcterms:isPartOf'], 'property[0][type]': 'res', 'property[0][text]': S.enquete.id } });
+    const done = new Set();
+    items.forEach(i => links(i, PREFIX + ':porteSur').forEach(id => done.add(id)));
+    return done;
+  }
+  // Lien vers la page d'un autre exercice, avec l'enquête en cours et la langue
+  function exoLink(url) {
+    try {
+      const u = new URL(url);
+      if (S.enquete) u.searchParams.set('enquete', S.enquete.id);
+      u.searchParams.set('lang', S.lang);
+      return u.href;
+    } catch (e) { return url; }
+  }
+  async function showDash() {
+    S.editing = null;
+    show('dash');
+    renderDash();
+    try {
+      if (!S.exos) S.exos = await loadExos();
+      S.done = await loadDone();
+    } catch (e) { say(e.message, 'err'); }
+    renderDash();
+  }
+  function renderDash() {
+    $('dash-title').textContent = S.enquete ? S.enquete.title : '';
+    const ul = $('exos');
+    ul.replaceChildren();
+    renderAuthor();
+    if (!S.exos) { ul.append(el('li', 'empty', t('dash.loading'))); return; }
+    if (!S.exos.length) { ul.append(el('li', 'empty', t('dash.none'))); return; }
+    const rel = new Set(links(S.meta.exercice, 'dcterms:relation'));
+    for (const x of S.exos) {
+      const li = el('li', 'exo' + (rel.has(x.id) ? ' related' : ''));
+      li.dataset.num = x.num;
+      const info = el('div');
+      info.append(el('strong', null, exTitle(x.num)));
+      if (x.isEx1) info.append(document.createTextNode(' — ' + t('dash.this')));
+      if (rel.has(x.id)) info.append(document.createTextNode(' '), el('span', 'badge rel', t('dash.related')));
+      if (x.who) info.append(el('div', 'by', x.who));
+      const done = !!(S.done && S.done.has(x.id));
+      const st = el('span', 'badge ' + (done ? 'done' : 'todo'), t(done ? 'dash.done' : 'dash.todo'));
+      let act;
+      if (x.isEx1) { act = el('button', null, t('dash.open')); act.onclick = guard(showHome); }
+      else if (x.url) { act = el('a', 'btn ghost', t('dash.open')); act.href = exoLink(x.url); act.target = '_blank'; act.rel = 'noopener'; }
+      else act = el('span');
+      li.append(info, st, act);
+      ul.append(li);
+    }
+  }
+
+  // ── Fiche « Exercice 1 » dans la base : traductions et exercices liés (réservé à l'auteur) ──
+  const isAuthor = () => !!S.user && S.canWrite && AUTHORS.includes(ownerTag().toLowerCase());
+  function renderAuthor() {
+    $('author-box').hidden = !isAuthor();
+    if (!isAuthor()) return;
+    const ex = S.meta.exercice;
+    const tagged = new Set((ex[PREFIX + ':consigne'] || []).map(v => v['@language']).filter(Boolean));
+    $('author-state').textContent = t('author.state', { t: LANGS.filter(l => tagged.has(l)).length, n: LANGS.length,
+      r: links(ex, 'dcterms:relation').length, m: RELATED.length });
+  }
+  async function syncExercise() {
+    const btn = $('btn-sync');
+    btn.disabled = true;
+    try {
+      if (!S.exos) S.exos = await loadExos();
+      const found = RELATED.map(n => S.exos.find(x => x.num === n));
+      const missing = RELATED.filter((n, i) => !found[i]);
+      await updateItem(S.meta.exercice['o:id'], lit(PREFIX + ':numero', '1'),
+        multi(PREFIX + ':titre', 'ex.title'), multi(PREFIX + ':bloc', 'ex.bloc'), multi(PREFIX + ':consigne', 'ex.consigne'),
+        link('dcterms:relation', found.filter(Boolean).map(x => x.id)));
+      // Questions : le français d'abord, pour garder le même titre (1re valeur) dans la base
+      const order = ['fr', ...LANGS.filter(l => l !== 'fr')];
+      for (const q of S.meta.questions) await updateItem(q.id, multi(PREFIX + ':libelle', 'q' + q.ordre, order));
+      await connect();
+      S.exos = await loadExos();
+      renderDash();
+      if (missing.length) say(t('author.done') + ' ' + t('author.missing', { list: missing.join(', ') }), 'warn');
+      else say(t('author.done'));
+    } catch (e) { say(e.message, 'err'); }
+    finally { btn.disabled = false; }
   }
 
   // ── Lecture des réponses (Read) ───────────────────────────────
@@ -584,10 +909,25 @@
   }
 
   const readOnlyAll = () => !S.canWrite && !S.participantId;
+  // Réponses affichées : de l'enquête en cours, toutes les miennes, ou celles de tout le monde
+  function setupScope() {
+    const sel = $('f-scope'), keep = sel.value;
+    sel.replaceChildren();
+    const opts = [];
+    if (S.enquete) opts.push('enquete');
+    if (S.participantId) opts.push('mine');
+    opts.push('all');
+    for (const o of opts) { const op = el('option', null, t('scope.' + o)); op.value = o; sel.append(op); }
+    sel.value = opts.includes(keep) ? keep : opts[0];
+    $('scope-wrap').hidden = opts.length < 2;
+  }
   async function refreshList() {
-    const all = $('f-all').checked || readOnlyAll();
+    const scope = $('f-scope').value || 'all';
     const params = { resource_template_id: S.meta.RT[TPL + 'Passation'], sort_by: 'created', sort_order: 'desc', per_page: 50 };
-    if (!all) Object.assign(params, { 'property[0][property]': S.meta.P[PREFIX + ':realiseePar'], 'property[0][type]': 'res', 'property[0][text]': S.participantId });
+    if (scope === 'enquete') Object.assign(params, { 'property[0][property]': S.meta.P['dcterms:isPartOf'], 'property[0][type]': 'res', 'property[0][text]': S.enquete.id });
+    if (scope === 'mine') myIds().forEach((id, i) => Object.assign(params, {
+      ['property[' + i + '][joiner]']: 'or', ['property[' + i + '][property]']: S.meta.P[PREFIX + ':realiseePar'],
+      ['property[' + i + '][type]']: 'res', ['property[' + i + '][text]']: id }));
     try {
       const items = await api('items', { params });
       S.list = await Promise.all(items.map(loadOne));
@@ -595,38 +935,38 @@
     } catch (e) { say(e.message, 'err'); }
   }
 
-  const isMine = d => !!S.participantId && d.participantId === S.participantId;
+  const isMine = d => myIds().includes(d.participantId);
   // Le relais n'accepte de modifier ou supprimer que ce qu'on a enregistré soi-même (dcterms:creator)
   const canEdit = d => S.canWrite && isMine(d) && d.creator === ownerTag();
 
   function renderList() {
-    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
     const list = $('list');
     list.replaceChildren();
     if (!S.list.length) {
-      list.append(el('p', 'empty', ($('f-all').checked || readOnlyAll()) ? "Personne n'a encore fait l'exercice." : "Tu n'as pas encore fait l'exercice."));
+      const scope = $('f-scope').value || 'all';
+      list.append(el('p', 'empty', t(scope === 'enquete' ? 'home.emptyEnq' : scope === 'mine' ? 'home.emptyMine' : 'home.emptyAll')));
       return;
     }
     for (const d of S.list) {
       const card = el('article', 'item');
       card.append(el('strong', null, formatDate(d.date) + (isMine(d) ? '' : ' — ' + (d.participantName || '?'))));
-      if (d.moment) card.append(el('span', 'meta', d.moment));
+      if (d.moment) card.append(el('span', 'meta', momentLabel(d.moment)));
       const pics = el('div', 'pics');
       S.meta.qDessin.forEach(q => {
         const ds = d.dessins[q.id];
-        if (ds && ds.img) { const i = el('img'); i.src = ds.img; i.alt = q.libelle; i.title = q.libelle; i.loading = 'lazy'; pics.append(i); }
-        else pics.append(el('div', 'none', 'pas de dessin'));
+        if (ds && ds.img) { const i = el('img'); i.src = ds.img; i.alt = qLabel(q); i.title = qLabel(q); i.loading = 'lazy'; pics.append(i); }
+        else pics.append(el('div', 'none', t('card.noDrawing')));
       });
       card.append(pics);
       if (d.texte && d.texte.value) card.append(el('blockquote', null, d.texte.value));
       if (canEdit(d)) {
         const row = el('div', 'row');
-        const bEdit = el('button', 'ghost', 'Modifier');
+        const bEdit = el('button', 'ghost', t('card.edit'));
         bEdit.onclick = () => openEditor(d);
-        const bDel = el('button', 'danger', 'Supprimer');
+        const bDel = el('button', 'danger', t('card.delete'));
         bDel.onclick = () => {
-          const c = el('div', 'confirm', 'Supprimer cette réponse ? ');
-          const yes = el('button', 'danger', 'Oui'), no = el('button', 'ghost', 'Non');
+          const c = el('div', 'confirm', t('card.confirm') + ' ');
+          const yes = el('button', 'danger', t('card.yes')), no = el('button', 'ghost', t('card.no'));
           yes.onclick = () => removeOne(d, yes);
           no.onclick = () => c.replaceWith(row);
           c.append(yes, no);
@@ -637,6 +977,19 @@
       }
       list.append(card);
     }
+  }
+  // Enquête en cours et exercices liés, sur l'écran de l'exercice 1
+  function renderHomeExtras() {
+    $('enq-line').hidden = !S.enquete;
+    $('enq-name').textContent = S.enquete ? S.enquete.title : '';
+    const box = $('related');
+    box.replaceChildren();
+    const rel = links(S.meta.exercice, 'dcterms:relation');
+    const exos = (S.exos || []).filter(x => rel.includes(x.id) && x.url);
+    box.hidden = !exos.length;
+    if (!exos.length) return;
+    box.append(el('span', 'hint', t('home.related') + ' '));
+    for (const x of exos) { const a = el('a', null, exTitle(x.num)); a.href = exoLink(x.url); a.target = '_blank'; a.rel = 'noopener'; box.append(a); }
   }
 
   // ── Dessin ────────────────────────────────────────────────────
@@ -705,8 +1058,8 @@
     const pressColor = btn => $('colors').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === btn)));
     COLORS.forEach((c, i) => {
       const btn = document.createElement('button');
-      btn.type = 'button'; btn.className = 'swatch'; btn.style.background = c;
-      btn.setAttribute('aria-label', 'Couleur ' + (i + 1)); btn.setAttribute('aria-pressed', String(i === 0));
+      btn.type = 'button'; btn.className = 'swatch'; btn.style.background = c; btn.dataset.color = c;
+      btn.setAttribute('aria-label', t('tools.color', { n: i + 1 })); btn.setAttribute('aria-pressed', String(i === 0));
       btn.onclick = () => { S.tool.outil = 'CRAYON'; S.tool.couleur = c; eraser.setAttribute('aria-pressed', 'false'); pressColor(btn); };
       $('colors').append(btn);
     });
@@ -715,34 +1068,40 @@
       S.tool.outil = on ? 'GOMME' : 'CRAYON';
       eraser.setAttribute('aria-pressed', String(on));
       if (on) pressColor(null);
-      else pressColor($('colors').querySelector(`button[aria-label="Couleur ${COLORS.indexOf(S.tool.couleur) + 1}"]`));
+      else pressColor($('colors').querySelector(`button[data-color="${S.tool.couleur}"]`));
     };
+  }
+  function setupMoments() {
+    for (const m of MOMENTS) { const o = document.createElement('option'); o.value = m; o.textContent = m; $('f-moment').append(o); }
   }
 
   // ── Faire / modifier / supprimer (Create, Update, Delete) ────
+  function fillEditLabels() {
+    $('edit-title').textContent = t(S.editing ? 'edit.edit' : 'edit.new');
+    $('consigne').textContent = inLang(S.meta.exercice, PREFIX + ':consigne') || t('ex.consigne');
+    document.querySelectorAll('.board .q').forEach((h, i) => h.textContent = qLabel(S.meta.qDessin[i]));
+    $('q3').textContent = qLabel(S.meta.qTexte);
+  }
   async function openEditor(d) {
     S.editing = d || null;
     if (S.tool.outil === 'GOMME') $('btn-eraser').click();   // on repart au crayon
-    $('edit-title').textContent = d ? 'Modifier ma réponse' : "Faire l'exercice";
-    $('consigne').textContent = val(S.meta.exercice, PREFIX + ':consigne');
-    document.querySelectorAll('.board .q').forEach((h, i) => h.textContent = S.meta.qDessin[i].libelle);
-    $('q3').textContent = S.meta.qTexte.libelle;
     const sel = $('f-moment');
-    sel.value = d && d.moment ? d.moment : MOMENT_DEFAUT;
-    if (d && d.moment && sel.value !== d.moment) { const o = document.createElement('option'); o.textContent = d.moment; sel.append(o); sel.value = d.moment; }
+    sel.value = d && d.moment ? d.moment : MOMENTS[0];
+    if (d && d.moment && sel.value !== d.moment) { const o = document.createElement('option'); o.value = o.textContent = d.moment; sel.append(o); sel.value = d.moment; }
     $('f-texte').value = d && d.texte ? d.texte.value : '';
     boards.forEach(b => b.set([]));
     show('edit');
+    fillEditLabels();
     window.scrollTo({ top: 0 });
     if (d) {
-      $('progress').textContent = 'Chargement des dessins…';
+      $('progress').textContent = t('edit.loading');
       for (const [i, q] of S.meta.qDessin.entries()) {
         const ds = d.dessins[q.id];
         if (!ds) continue;
         const traits = await Promise.all(ds.traitIds.map(id => api('items/' + id)));
-        boards[i].set(traits.map(t => ({
-          outil: val(t, PREFIX + ':outil') || 'CRAYON', couleur: val(t, PREFIX + ':couleur') || null,
-          epaisseur: Number(val(t, PREFIX + ':epaisseur')) || 7, points: safeJson(val(t, PREFIX + ':points')),
+        boards[i].set(traits.map(tr => ({
+          outil: val(tr, PREFIX + ':outil') || 'CRAYON', couleur: val(tr, PREFIX + ':couleur') || null,
+          epaisseur: Number(val(tr, PREFIX + ':epaisseur')) || 7, points: safeJson(val(tr, PREFIX + ':points')),
         })));
       }
       $('progress').textContent = '';
@@ -750,14 +1109,14 @@
   }
 
   let done = 0, total = 0;
-  const step = () => { done++; $('progress').textContent = `Enregistrement… ${Math.round(done / total * 100)} %`; };
+  const step = () => { done++; $('progress').textContent = t('edit.saving', { p: Math.round(done / total * 100) }); };
 
   async function saveTraits(board, label) {
     const ids = [];
-    for (const [i, t] of board.strokes.entries()) {
-      const vals = [lit('dcterms:title', `Trait ${i + 1} — ${label}`), lit(PREFIX + ':outil', t.outil),
-        lit(PREFIX + ':epaisseur', t.epaisseur), lit(PREFIX + ':points', JSON.stringify(t.points))];
-      if (t.couleur) vals.push(lit(PREFIX + ':couleur', t.couleur));
+    for (const [i, tr] of board.strokes.entries()) {
+      const vals = [lit('dcterms:title', `Trait ${i + 1} — ${label}`), lit(PREFIX + ':outil', tr.outil),
+        lit(PREFIX + ':epaisseur', tr.epaisseur), lit(PREFIX + ':points', JSON.stringify(tr.points))];
+      if (tr.couleur) vals.push(lit(PREFIX + ':couleur', tr.couleur));
       ids.push((await createItem(newItem('Trait', ...vals)))['o:id']);
       step();
     }
@@ -765,16 +1124,17 @@
   }
 
   async function save() {
-    if (!S.canWrite) return say('Connecte-toi pour enregistrer.', 'warn');
+    if (!S.canWrite) return say(t('msg.signInToSave'), 'warn');
     const moment = $('f-moment').value, texte = $('f-texte').value.trim();
-    if (boards.some(b => !b.strokes.length)) return say('Fais les deux dessins avant d\'enregistrer.', 'warn');
-    if (!texte) return say('Écris ta réponse à la question avant d\'enregistrer.', 'warn');
+    if (boards.some(b => !b.strokes.length)) return say(t('msg.drawBoth'), 'warn');
+    if (!texte) return say(t('msg.writeText'), 'warn');
     const btn = $('btn-save');
     btn.disabled = true;
-    const P = PREFIX, now = nowLocal(), name = S.user.name, quand = formatDate(now);
+    // Titres enregistrés dans la base : toujours en français, comme le reste de la base
+    const P = PREFIX, now = nowLocal(), name = S.user.name, quand = formatDate(now, 'fr');
     try {
       if (!S.editing) {
-        // CREATE : traits → réponses dessin (avec image PNG) → réponse texte → passation
+        // CREATE : traits → réponses dessin (avec image PNG) → réponse texte → passation (reliée à l'enquête en cours)
         total = boards.reduce((n, b) => n + b.strokes.length + 1, 0) + 2; done = 0;
         const reponses = [];
         for (const [i, q] of S.meta.qDessin.entries()) {
@@ -791,9 +1151,9 @@
         await createItem(newItem('Passation', lit('dcterms:title', `Passation — ${name} — ${quand}`),
           lit(P + ':date', now), lit(P + ':moment', moment),
           link(P + ':realiseePar', [S.participantId]), link(P + ':porteSur', [S.meta.exercice['o:id']]),
-          link(P + ':aPourReponse', reponses)));
+          link(P + ':aPourReponse', reponses), S.enquete ? link('dcterms:isPartOf', [S.enquete.id]) : {}));
         step();
-        say('Ta réponse est enregistrée.');
+        say(t('msg.saved'));
       } else {
         // UPDATE : seulement ce qui a changé
         const d = S.editing;
@@ -805,7 +1165,7 @@
         for (const [i, q] of S.meta.qDessin.entries()) {
           const ds = d.dessins[q.id];
           if (!boards[i].dirty || !ds) continue;
-          const label = `${q.libelle} — ${d.participantName} — ${formatDate(d.date)}`;
+          const label = `${q.libelle} — ${d.participantName} — ${formatDate(d.date, 'fr')}`;
           const newIds = await saveTraits(boards[i], label);
           await updateItem(ds.item['o:id'], link(P + ':aPourTrait', newIds), lit(P + ':dateModification', now));
           for (const id of ds.traitIds) await deleteItem(id).catch(() => {});
@@ -813,11 +1173,12 @@
           if (ds.mediaId) await deleteMedia(ds.mediaId).catch(() => {});
           step();
         }
-        say('Ta réponse est modifiée.');
+        say(t('msg.updated'));
       }
+      S.done = null;
       showHome();
     } catch (e) {
-      say("L'enregistrement a échoué : " + e.message, 'err');
+      say(t('msg.saveFailed', { e: e.message }), 'err');
     } finally {
       btn.disabled = false;
       $('progress').textContent = '';
@@ -834,85 +1195,107 @@
       }
       if (d.texte) await deleteItem(d.texte.item['o:id']);
       await deleteItem(d.id);
-      say('Réponse supprimée.');
-    } catch (e) { say('Suppression incomplète : ' + e.message, 'err'); }
+      say(t('msg.deleted'));
+    } catch (e) { say(t('msg.deleteFailed', { e: e.message }), 'err'); }
     await refreshList();
   }
 
   // ── Outils ────────────────────────────────────────────────────
   function nowLocal() { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
   const today = () => nowLocal().slice(0, 10);
-  function formatDate(s) {
+  function formatDate(s, lang = S.lang) {
     if (!s) return '';
     const d = new Date(s);
     if (isNaN(d)) return s;
-    return d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) + (s.length > 10 ? ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '');
+    const day = d.toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' });
+    if (s.length <= 10) return day;
+    const time = d.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+    return lang === 'fr' ? day + ' à ' + time : day + ', ' + time;
   }
   function safeJson(s) { try { const v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
 
   // ── Écrans ────────────────────────────────────────────────────
+  const SCREENS = ['login', 'enquetes', 'dash', 'home', 'edit'];
   function show(name) {
-    $('screen-login').hidden = name !== 'login';
-    $('screen-home').hidden = name !== 'home';
-    $('screen-edit').hidden = name !== 'edit';
+    S.screen = name;
+    SCREENS.forEach(s => { $('screen-' + s).hidden = name !== s; });
     $('who').hidden = name === 'login';
-    $('btn-logout').textContent = S.user && S.user.provider === 'visiteur' ? 'Se connecter' : 'Se déconnecter';
+    $('btn-logout').textContent = S.user && S.user.provider === 'visiteur' ? t('nav.login') : t('nav.logout');
     if (S.user) {
-      $('who-name').textContent = S.user.name;
+      $('who-name').textContent = S.user.provider === 'visiteur' ? '' : S.user.name;
       $('who-avatar').hidden = !S.user.avatar;
       if (S.user.avatar) $('who-avatar').src = S.user.avatar;
     }
+    if (name === 'home' || name === 'dash') store.set('screen', name);
   }
   function showLogin() { show('login'); }
   function applyMode() {
     const ro = !S.canWrite;
     $('btn-new').hidden = ro;
-    $('home-title').textContent = readOnlyAll() ? 'Les réponses' : 'Mes réponses';
-    $('all-wrap').hidden = readOnlyAll();
+    $('home-title').textContent = readOnlyAll() ? t('home.all') : t('home.mine');
     $('ro-note').hidden = !ro;
-    $('ro-note').textContent = ro ? 'Lecture seule : pour faire l\'exercice, clique sur « Se connecter » en haut et choisis GitHub, Google ou l\'université.' : '';
+    $('ro-note').textContent = ro ? t('ro.note') : '';
   }
-  async function showHome() { S.editing = null; show('home'); applyMode(); await refreshList(); }
+  async function showHome() {
+    S.editing = null;
+    show('home');
+    applyMode();
+    setupScope();
+    renderHomeExtras();
+    const listing = refreshList();
+    if (!S.exos) { S.exos = await loadExos().catch(() => null); renderHomeExtras(); }
+    await listing;
+  }
 
   const guard = fn => async () => { say(''); try { await fn(); } catch (e) { say(e.message, 'err'); } };
 
   // ── Démarrage ─────────────────────────────────────────────────
   async function start() {
+    S.lang = pickLang();
+    setupLangSelect();
+    setupMoments();
     setupTools();
+    applyLang();
     $('btn-github-oauth').onclick = guard(async () => loginGithubOAuth());
     $('btn-cas').onclick = guard(async () => loginCas());
     $('btn-visitor').onclick = guard(loginVisitor);
     initGoogle();
     $('btn-logout').onclick = signOut;
+    $('btn-enq-new').onclick = guard(createEnquete);
+    $('btn-enq-change').onclick = guard(() => showEnquetes(true));
+    $('btn-to-dash').onclick = guard(showDash);
+    $('btn-sync').onclick = syncExercise;
     $('btn-new').onclick = () => openEditor(null);
     $('btn-cancel').onclick = () => showHome();
     $('btn-save').onclick = save;
-    $('f-all').onchange = refreshList;
+    $('f-scope').onchange = refreshList;
 
     const qs = new URLSearchParams(location.search);
+    // Arrivée depuis un autre exercice avec l'enquête en cours (?enquete=…) : on la reprend après la connexion
+    if (/^[0-9]+$/.test(qs.get('enquete') || '')) store.set('enqueteWanted', qs.get('enquete'));
     if (qs.get('code') && qs.get('state')) {
       try { await githubCallback(qs.get('code'), qs.get('state')); return; }
-      catch (e) { showLogin(); return say('Connexion avec GitHub impossible : ' + e.message, 'err'); }
+      catch (e) { showLogin(); return say(t('err.github', { e: e.message }), 'err'); }
     }
     if (qs.get('error') && store.get('ghPending')) {   // « Cancel » sur la page GitHub
       store.del('ghPending'); history.replaceState(null, '', serviceUrl());
-      showLogin(); return say('Connexion avec GitHub annulée.', 'warn');
+      showLogin(); return say(t('err.githubCancel'), 'warn');
     }
     const ticket = qs.get('ticket');
     if (ticket) {
       try { await casCallback(ticket); return; }
-      catch (e) { showLogin(); return say('Connexion avec l\'université impossible : ' + e.message, 'err'); }
+      catch (e) { showLogin(); return say(t('err.cas', { e: e.message }), 'err'); }
     }
-    // Session encore ouverte dans cet onglet (après un rechargement)
+    // Session encore ouverte dans cet onglet (après un rechargement, ou en revenant d'un autre exercice)
     const saved = store.get('user'), session = store.get('session');
     if (saved && (session || saved.provider === 'visiteur')) {
-      try { S.user = saved; S.session = session; await connect(); await attachParticipant(); return showHome(); }
+      try { S.user = saved; S.session = session; await connect(); await attachParticipant(); return await afterLogin({ restore: true }); }
       catch (e) { S.user = null; S.session = null; say(e.message, 'err'); }
     }
     showLogin();
   }
 
-  window.ai1 = { S, onGoogleCredential, boards };   // pour les tests automatiques
+  window.ai1 = { S, onGoogleCredential, boards, t };   // pour les tests automatiques
   start();
 })();
 </script>

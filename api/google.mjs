@@ -42,8 +42,10 @@ export default {
     if (!(Number(t.exp) * 1000 > Date.now())) return reply({ error: 'jeton expiré' }, 401);
 
     const name = t.name || t.email || 'Compte Google';
+    // L'e-mail (seulement s'il est vérifié par Google) sert à retrouver un participant créé par un autre exercice avec l'e-mail
+    const email = (t.email_verified === true || t.email_verified === 'true') && t.email ? String(t.email) : '';
     try {
-      return reply({ sub: t.sub, name, avatar: t.picture || '', token: sign({ p: 'google', id: t.sub, name }) });
+      return reply({ sub: t.sub, name, email, avatar: t.picture || '', token: sign({ p: 'google', id: t.sub, name, email }) });
     } catch (e) { return reply({ error: e.message }, 500); }
   },
 };

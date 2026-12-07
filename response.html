@@ -91,8 +91,23 @@
   .badge.done { color: var(--ok); border-color: var(--ok); }
   .badge.todo { color: var(--soft); }
   .badge.rel { color: var(--accent); border-color: var(--accent); }
-  .enq-line { font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-  .enq-line strong { color: var(--ink); }
+  .crumbs { font-size: 14px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline;
+    background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 14px; }
+  .crumbs strong { color: var(--ink); }
+  .crumbs button.link { font-size: 14px; }
+  .crumbs button.link:disabled { color: var(--ink); text-decoration: none; opacity: 1; cursor: default; }
+  .badge.here { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(15, 19, 28, .55); display: grid; place-items: center; padding: 16px; }
+  .dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; padding: 20px; width: min(420px, 100%); display: grid; gap: 12px; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
+  .dialog.busy { justify-items: center; text-align: center; }
+  .dialog progress { width: 100%; height: 10px; accent-color: var(--accent); }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--rule); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+  .doc-links { margin: 0; padding-inline-start: 20px; display: grid; gap: 8px; }
+  .dictee { margin-top: 6px; }
+  .dictee button[aria-pressed=true] { background: var(--err); border-color: var(--err); color: #fff; }
+  .dictee svg { width: 16px; height: 16px; vertical-align: -3px; margin-inline-end: 4px; }
   .related-line { font-size: 14px; margin: 14px 0 0; }
   .related-line a { margin-inline-end: 10px; }
   #scope-wrap { margin-top: 14px; }
@@ -112,6 +127,7 @@
 <header>
   <h1 data-i18n="app.title">Exercice 1 — Dessine-le comme tu le vois</h1>
   <div class="head-right">
+    <button class="ghost" id="btn-doc" data-i18n="doc.button">Documentation</button>
     <label class="inline"><span data-i18n="lang.label">Langue</span> <select id="f-lang"></select></label>
     <div class="who" id="who" hidden>
       <img id="who-avatar" alt="" hidden>
@@ -122,6 +138,12 @@
 </header>
 
 <main>
+  <!-- Enquête en cours et exercice en cours -->
+  <nav class="crumbs" id="crumbs" hidden>
+    <button class="link" id="btn-to-dash"><span data-i18n="home.inquiry">Enquête :</span> <strong id="enq-name"></strong></button>
+    <span id="crumb-sep" aria-hidden="true">›</span>
+    <span id="crumb-ex"></span>
+  </nav>
   <div id="status" aria-live="polite"></div>
 
   <!-- ÉCRAN 1 : connexion -->
@@ -162,7 +184,6 @@
 
   <!-- ÉCRAN 4 : exercice 1, mes réponses -->
   <section class="card" id="screen-home" hidden>
-    <p class="enq-line" id="enq-line" hidden><span data-i18n="home.inquiry">Enquête :</span> <strong id="enq-name"></strong> <button class="link" id="btn-to-dash" data-i18n="home.toDash">Retour à l'enquête</button></p>
     <h2 id="home-title">Mes réponses</h2>
     <p class="hint" data-i18n="home.hint">Chaque fois que tu fais l'exercice, tes 2 dessins et ta phrase sont enregistrés ensemble.</p>
     <p class="note" id="ro-note" hidden></p>
@@ -199,6 +220,10 @@
       <label><span id="q3"></span>
         <textarea id="f-texte"></textarea>
       </label>
+      <div class="row dictee">
+        <button type="button" class="ghost" id="btn-dictee" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Dicter</span></button>
+        <span class="hint" id="dictee-state" aria-live="polite"></span>
+      </div>
       <label><span data-i18n="edit.when">Quand fais-tu l'exercice ?</span>
         <select id="f-moment"></select>
       </label>
@@ -210,6 +235,31 @@
     </div>
   </section>
 </main>
+
+<!-- Fenêtre d'information pendant les traitements longs -->
+<div class="overlay" id="busy" hidden>
+  <div class="dialog busy" role="alertdialog" aria-modal="true" aria-labelledby="busy-text">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="busy-text" style="margin:0"></p>
+    <progress id="busy-bar" max="100" hidden></progress>
+    <p class="hint" style="margin:0" data-i18n="busy.wait">Ne ferme pas la page.</p>
+  </div>
+</div>
+
+<!-- Documentation -->
+<div class="overlay" id="doc" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="doc-title">
+    <h2 id="doc-title" data-i18n="doc.title">Documentation</h2>
+    <ul class="doc-links">
+      <li><a href="https://editionsannexes.medialab.sciencespo.fr/pdfs/Artificial%20Inquiries.pdf" target="_blank" rel="noopener" data-i18n="doc.vademecum">Le vademecum Artificial Inquiries (PDF)</a></li>
+      <li><a href="https://github.com/AntoineJarnoux/ArtificialInquiries_1#readme" target="_blank" rel="noopener" data-i18n="doc.readme">Documentation du projet (README sur GitHub)</a></li>
+      <li><a href="https://github.com/AntoineJarnoux/ArtificialInquiries_1/blob/main/diagram_class.md" target="_blank" rel="noopener" data-i18n="doc.diagram">Diagramme de classes des données</a></li>
+      <li><a href="https://humanum-p8.fr/omk_artificialinquiries/api/items/18" target="_blank" rel="noopener" data-i18n="doc.item">Fiche de l'exercice 1 dans la base Omeka (JSON)</a></li>
+      <li><a href="https://omeka.org/s/docs/developer/api/" target="_blank" rel="noopener" data-i18n="doc.api">Documentation de l'API Omeka S</a></li>
+    </ul>
+    <div class="row"><button id="btn-doc-close" data-i18n="doc.close">Fermer</button></div>
+  </div>
+</div>
 
 <footer><a href="https://github.com/AntoineJarnoux/ArtificialInquiries_1" data-i18n="footer.code">Code sur GitHub</a> · <a href="https://omeka.org/s/docs/developer/api/" data-i18n="footer.data">données via l'API Omeka S</a></footer>
 
@@ -324,6 +374,7 @@
     if (S.screen === 'dash') renderDash();
     if (S.screen === 'home') { applyMode(); setupScope(); renderHomeExtras(); renderList(); }
     if (S.screen === 'edit') fillEditLabels();
+    dicteeUi();
   }
   const momentLabel = v => { const i = MOMENTS.indexOf(v); return i >= 0 ? t('moment.' + (i + 1)) : v; };
   // Valeur d'une propriété dans la langue de la page (balise @language), sinon null
@@ -567,10 +618,13 @@
   async function signIn(user, session) {
     S.user = user; S.session = session || null;
     store.set('user', user); store.set('session', S.session);
-    await connect();
-    await attachParticipant();
-    say(t('msg.hello', { name: user.name }));
-    await afterLogin();
+    busy(t('busy.login'));
+    try {
+      await connect();
+      await attachParticipant();
+      say(t('msg.hello', { name: user.name }));
+      await afterLogin();
+    } finally { busyEnd(); }
   }
   // Se déconnecter = oublier la session, et fermer aussi celle du CAS si on venait de là
   function signOut() {
@@ -646,7 +700,7 @@
       } catch (e) { throw new Error('le relais Google ne répond pas, réessaie dans un instant.'); }
       const g = await r.json().catch(() => ({}));
       if (!r.ok || !g.token) throw new Error(g.error || 'Google a refusé la connexion.');
-      await signIn({ provider: 'google', id: g.sub, name: g.name, avatar: g.avatar }, g.token);
+      await signIn({ provider: 'google', id: g.sub, name: g.name, email: g.email || '', avatar: g.avatar }, g.token);
     } catch (e) { showLogin(); say(t('err.google', { e: e.message }), 'err'); }
   }
 
@@ -670,48 +724,62 @@
   }
 
   // ── Participant commun à tous les exercices ───────────────────
-  // Même format que l'item 381 de la base : classe Participant, foaf:account (identifiant de connexion)
-  // et foaf:accountServiceHomepage (service). On le retrouve s'il existe déjà (créé par un autre exercice), sinon on le crée.
+  // La personne a peut-être déjà une fiche, créée par un autre exercice ou par une ancienne version de celui-ci.
+  // On la cherche dans tous les formats de la base et on la reprend ; on n'en crée une que si elle n'existe nulle part :
+  //   - format commun (item 381) : foaf:account (identifiant, ou e-mail Google) + foaf:accountServiceHomepage (service)
+  //   - ancien format de l'exercice 1 : artinq:fournisseur + artinq:identifiant
+  //   - format de l'exercice 5 : artinq:compteGithub (connexion GitHub)
+  const tplOf = x => x && x['o:resource_template'] && x['o:resource_template']['o:id'];
+  async function findParticipants() {
+    const P = S.meta.P, prov = S.user.provider, id = String(S.user.id);
+    const q = pairs => api('items', { params: Object.assign({ resource_class_id: S.meta.C.Participant, sort_by: 'id', sort_order: 'asc', per_page: 50 },
+      ...pairs.map(([term, text], i) => ({ ['property[' + i + '][joiner]']: 'and', ['property[' + i + '][property]']: P[term],
+        ['property[' + i + '][type]']: 'eq', ['property[' + i + '][text]']: text }))) }).catch(() => []);
+    const accounts = [id, S.user.email].filter(Boolean);
+    const lists = await Promise.all([
+      ...accounts.map(a => q([['foaf:account', a], ['foaf:accountServiceHomepage', SERVICE[prov]]])),
+      q([[PREFIX + ':identifiant', id], [PREFIX + ':fournisseur', prov]]),
+      prov === 'github' && P[PREFIX + ':compteGithub'] ? q([[PREFIX + ':compteGithub', id]]) : [],
+    ]);
+    const seen = new Set(), shared = [], others = [];
+    lists.forEach((l, i) => l.forEach(x => {
+      if (seen.has(x['o:id'])) return;
+      seen.add(x['o:id']);
+      (i < accounts.length ? shared : others).push(x);
+    }));
+    const byId = (a, b) => a['o:id'] - b['o:id'];
+    return { shared: shared.sort(byId), others: others.sort(byId) };
+  }
   async function attachParticipant() {
     S.participantId = null; S.legacyIds = [];
     if (!S.user || S.user.provider === 'visiteur') return;
-    const P = S.meta.P, id = String(S.user.id), svc = SERVICE[S.user.provider];
-    const findShared = () => api('items', { params: {
-      resource_class_id: S.meta.C.Participant, sort_by: 'id', sort_order: 'asc',
-      'property[0][property]': P['foaf:account'], 'property[0][type]': 'eq', 'property[0][text]': id,
-      'property[1][joiner]': 'and',
-      'property[1][property]': P['foaf:accountServiceHomepage'], 'property[1][type]': 'eq', 'property[1][text]': svc,
-    } });
-    // Anciens participants de cet exercice (modèle « Ex1 Participant », artinq:fournisseur + artinq:identifiant)
-    const legacy = S.meta.RT[TPL + 'Participant'] ? await api('items', { params: {
-      resource_template_id: S.meta.RT[TPL + 'Participant'],
-      'property[0][property]': P[PREFIX + ':identifiant'], 'property[0][type]': 'eq', 'property[0][text]': id,
-      'property[1][joiner]': 'and',
-      'property[1][property]': P[PREFIX + ':fournisseur'], 'property[1][type]': 'eq', 'property[1][text]': S.user.provider,
-    } }).catch(() => []) : [];
-    const shared = await findShared();
-    if (shared.length) {
-      S.participantId = shared[0]['o:id'];
-      S.legacyIds = legacy.map(x => x['o:id']).filter(x => x !== S.participantId);
+    const id = String(S.user.id), svc = SERVICE[S.user.provider];
+    let { shared, others } = await findParticipants();
+    if (shared.length) S.participantId = shared[0]['o:id'];
+    else if (others.length) {
+      // Fiche trouvée dans un autre format : on la reprend. Si c'est un ancien participant de l'exercice 1,
+      // on lui ajoute foaf:account et le service, pour que les autres exercices la retrouvent aussi.
+      const exOne = others.find(x => tplOf(x) === S.meta.RT[TPL + 'Participant']);
+      const keep = exOne || others[0];
+      S.participantId = keep['o:id'];
+      if (S.canWrite && exOne) {
+        try { await updateItem(keep['o:id'], lit('foaf:account', id), lit('foaf:accountServiceHomepage', svc)); } catch (e) {}
+      }
+    }
+    if (S.participantId) {
+      S.legacyIds = [...shared, ...others].map(x => x['o:id']).filter(x => x !== S.participantId);
       return;
     }
     if (!S.canWrite) return;
-    // Un ancien participant à soi devient le participant commun (on lui ajoute foaf:account et foaf:accountServiceHomepage)
-    const own = legacy.find(x => (x['dcterms:creator'] || []).some(v => v['@value'] === ownerTag()));
-    if (own) {
-      await updateItem(own['o:id'], lit('foaf:account', id), lit('foaf:accountServiceHomepage', svc));
-      S.participantId = own['o:id'];
-      S.legacyIds = legacy.map(x => x['o:id']).filter(x => x !== S.participantId);
-      return;
-    }
-    S.legacyIds = legacy.map(x => x['o:id']);
+    // La personne n'existe nulle part : on crée son participant au format commun (item 381)
     const data = Object.assign({ 'o:resource_class': { 'o:id': S.meta.C.Participant } },
       lit('dcterms:title', id + ' - ' + SERVICE_TITLE[S.user.provider]), lit('foaf:account', id), lit('foaf:accountServiceHomepage', svc),
       lit(PREFIX + ':pseudo', S.user.name), lit(PREFIX + ':dateInscription', today()));
     try { S.participantId = (await createItem(data))['o:id']; }
     catch (e) {
       // Créé entre-temps (autre onglet) : le relais refuse le doublon, on le relit
-      const again = e.status === 409 ? await findShared() : [];
+      ({ shared, others } = e.status === 409 ? await findParticipants() : { shared: [], others: [] });
+      const again = [...shared, ...others];
       if (!again.length) throw e;
       S.participantId = again[0]['o:id'];
     }
@@ -721,10 +789,11 @@
   // ── Enquêtes (format de l'item 380 : titre + artinq:hasParticipant) ──
   async function loadEnquetes() {
     if (!S.participantId) return [];
-    const items = await api('items', { params: {
-      resource_class_id: S.meta.C.Enquete, sort_by: 'created', sort_order: 'desc', per_page: 100,
-      'property[0][property]': S.meta.P[PREFIX + ':hasParticipant'], 'property[0][type]': 'res', 'property[0][text]': S.participantId,
-    } });
+    const params = { resource_class_id: S.meta.C.Enquete, sort_by: 'created', sort_order: 'desc', per_page: 100 };
+    myIds().forEach((id, i) => Object.assign(params, {
+      ['property[' + i + '][joiner]']: 'or', ['property[' + i + '][property]']: S.meta.P[PREFIX + ':hasParticipant'],
+      ['property[' + i + '][type]']: 'res', ['property[' + i + '][text]']: id }));
+    const items = await api('items', { params });
     return items.map(e => ({ id: e['o:id'], title: e['o:title'] || val(e, 'dcterms:title') || '#' + e['o:id'] }));
   }
   // Après la connexion : l'enquête demandée dans l'adresse (?enquete=…) ou celle de l'onglet, sinon le choix
@@ -770,11 +839,14 @@
     const date = String(d.getDate()).padStart(2, '0') + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + d.getFullYear();
     const data = Object.assign({ 'o:resource_class': { 'o:id': S.meta.C.Enquete } },
       lit('dcterms:title', 'Enquête faite par ' + S.user.name + ' le ' + date), link(PREFIX + ':hasParticipant', [S.participantId]));
-    const e = await createItem(data);
-    const item = { id: e['o:id'], title: e['o:title'] || val(e, 'dcterms:title') };
-    S.enquetes.unshift(item);
-    say(t('enq.created'));
-    await chooseEnquete(item);
+    busy(t('busy.enquete'));
+    try {
+      const e = await createItem(data);
+      const item = { id: e['o:id'], title: e['o:title'] || val(e, 'dcterms:title') };
+      S.enquetes.unshift(item);
+      say(t('enq.created'));
+      await chooseEnquete(item);
+    } finally { busyEnd(); }
   }
   async function chooseEnquete(e) {
     S.enquete = e; S.done = null;
@@ -834,7 +906,7 @@
       li.dataset.num = x.num;
       const info = el('div');
       info.append(el('strong', null, exTitle(x.num)));
-      if (x.isEx1) info.append(document.createTextNode(' — ' + t('dash.this')));
+      if (x.isEx1) info.append(document.createTextNode(' '), el('span', 'badge here', t('dash.here')));
       if (rel.has(x.id)) info.append(document.createTextNode(' '), el('span', 'badge rel', t('dash.related')));
       if (x.who) info.append(el('div', 'by', x.who));
       const done = !!(S.done && S.done.has(x.id));
@@ -861,6 +933,7 @@
   async function syncExercise() {
     const btn = $('btn-sync');
     btn.disabled = true;
+    busy(t('busy.sync'));
     try {
       if (!S.exos) S.exos = await loadExos();
       const found = RELATED.map(n => S.exos.find(x => x.num === n));
@@ -877,7 +950,7 @@
       if (missing.length) say(t('author.done') + ' ' + t('author.missing', { list: missing.join(', ') }), 'warn');
       else say(t('author.done'));
     } catch (e) { say(e.message, 'err'); }
-    finally { btn.disabled = false; }
+    finally { btn.disabled = false; busyEnd(); }
   }
 
   // ── Lecture des réponses (Read) ───────────────────────────────
@@ -980,8 +1053,7 @@
   }
   // Enquête en cours et exercices liés, sur l'écran de l'exercice 1
   function renderHomeExtras() {
-    $('enq-line').hidden = !S.enquete;
-    $('enq-name').textContent = S.enquete ? S.enquete.title : '';
+    renderCrumbs();
     const box = $('related');
     box.replaceChildren();
     const rel = links(S.meta.exercice, 'dcterms:relation');
@@ -1095,21 +1167,23 @@
     window.scrollTo({ top: 0 });
     if (d) {
       $('progress').textContent = t('edit.loading');
-      for (const [i, q] of S.meta.qDessin.entries()) {
-        const ds = d.dessins[q.id];
-        if (!ds) continue;
-        const traits = await Promise.all(ds.traitIds.map(id => api('items/' + id)));
-        boards[i].set(traits.map(tr => ({
-          outil: val(tr, PREFIX + ':outil') || 'CRAYON', couleur: val(tr, PREFIX + ':couleur') || null,
-          epaisseur: Number(val(tr, PREFIX + ':epaisseur')) || 7, points: safeJson(val(tr, PREFIX + ':points')),
-        })));
-      }
-      $('progress').textContent = '';
+      busy(t('busy.drawings'));
+      try {
+        for (const [i, q] of S.meta.qDessin.entries()) {
+          const ds = d.dessins[q.id];
+          if (!ds) continue;
+          const traits = await Promise.all(ds.traitIds.map(id => api('items/' + id)));
+          boards[i].set(traits.map(tr => ({
+            outil: val(tr, PREFIX + ':outil') || 'CRAYON', couleur: val(tr, PREFIX + ':couleur') || null,
+            epaisseur: Number(val(tr, PREFIX + ':epaisseur')) || 7, points: safeJson(val(tr, PREFIX + ':points')),
+          })));
+        }
+      } finally { busyEnd(); $('progress').textContent = ''; }
     }
   }
 
   let done = 0, total = 0;
-  const step = () => { done++; $('progress').textContent = t('edit.saving', { p: Math.round(done / total * 100) }); };
+  const step = () => { done++; const p = Math.round(done / total * 100); $('progress').textContent = t('edit.saving', { p }); busy(t('busy.saving', { p }), p); };
 
   async function saveTraits(board, label) {
     const ids = [];
@@ -1130,6 +1204,8 @@
     if (!texte) return say(t('msg.writeText'), 'warn');
     const btn = $('btn-save');
     btn.disabled = true;
+    stopDictee();
+    busy(t('busy.saving', { p: 0 }), 0);
     // Titres enregistrés dans la base : toujours en français, comme le reste de la base
     const P = PREFIX, now = nowLocal(), name = S.user.name, quand = formatDate(now, 'fr');
     try {
@@ -1182,11 +1258,13 @@
     } finally {
       btn.disabled = false;
       $('progress').textContent = '';
+      busyEnd();
     }
   }
 
   async function removeOne(d, btn) {
     btn.disabled = true;
+    busy(t('busy.deleting'));
     try {
       // DELETE : traits, réponses (les images partent avec), puis la passation
       for (const ds of Object.values(d.dessins)) {
@@ -1197,7 +1275,7 @@
       await deleteItem(d.id);
       say(t('msg.deleted'));
     } catch (e) { say(t('msg.deleteFailed', { e: e.message }), 'err'); }
-    await refreshList();
+    try { await refreshList(); } finally { busyEnd(); }
   }
 
   // ── Outils ────────────────────────────────────────────────────
@@ -1227,8 +1305,76 @@
       if (S.user.avatar) $('who-avatar').src = S.user.avatar;
     }
     if (name === 'home' || name === 'dash') store.set('screen', name);
+    if (name !== 'edit') stopDictee();
+    renderCrumbs();
   }
   function showLogin() { show('login'); }
+  // Fil d'Ariane : enquête en cours (lien vers son tableau) et exercice en cours
+  function renderCrumbs() {
+    const sc = S.screen, on = !!S.meta && ['dash', 'home', 'edit'].includes(sc);
+    $('crumbs').hidden = !on;
+    if (!on) return;
+    $('btn-to-dash').hidden = !S.enquete;
+    $('btn-to-dash').disabled = sc === 'dash';
+    $('enq-name').textContent = S.enquete ? S.enquete.title : '';
+    const ex = sc !== 'dash';
+    $('crumb-sep').hidden = !(S.enquete && ex);
+    $('crumb-ex').hidden = !ex;
+    $('crumb-ex').textContent = t('crumb.current') + ' ' + exTitle('1') + ' — ' + (inLang(S.meta.exercice, PREFIX + ':titre') || t('ex.title'));
+  }
+
+  // ── Fenêtre d'information pendant les traitements longs (affichée après 250 ms) ──
+  let busyTimer = null;
+  function busy(text, pct) {
+    $('busy-text').textContent = text;
+    const bar = $('busy-bar');
+    bar.hidden = pct == null;
+    if (pct != null) bar.value = pct;
+    if ($('busy').hidden && !busyTimer) busyTimer = setTimeout(() => { busyTimer = null; $('busy').hidden = false; }, 250);
+  }
+  function busyEnd() { clearTimeout(busyTimer); busyTimer = null; $('busy').hidden = true; }
+
+  // ── Documentation ─────────────────────────────────────────────
+  function openDoc() { $('doc').hidden = false; $('btn-doc-close').focus(); }
+  function closeDoc() { $('doc').hidden = true; $('btn-doc').focus(); }
+
+  // ── Dictée orale pour la réponse écrite (Web Speech API : Chrome, Edge, Safari) ──
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const SPEECH_LANG = { en: 'en-US', fr: 'fr-FR', es: 'es-ES', de: 'de-DE', it: 'it-IT', pt: 'pt-BR', nl: 'nl-NL', pl: 'pl-PL',
+    ru: 'ru-RU', tr: 'tr-TR', ar: 'ar-SA', hi: 'hi-IN', zh: 'zh-CN', ja: 'ja-JP', ko: 'ko-KR' };
+  let dictee = null;
+  function dicteeUi() {
+    const b = $('btn-dictee');
+    b.setAttribute('aria-pressed', String(!!dictee));
+    b.querySelector('span').textContent = t(dictee ? 'dict.stop' : 'dict.start');
+    $('dictee-state').textContent = dictee ? t('dict.listening') : '';
+  }
+  function startDictee() {
+    const ta = $('f-texte'), base = ta.value;
+    let finals = '';
+    const r = new Recognition();
+    r.lang = SPEECH_LANG[S.lang] || S.lang;
+    r.continuous = true;
+    r.interimResults = true;
+    r.onresult = e => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) finals += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+      }
+      const added = (finals + interim).trim();
+      ta.value = base && added && !/\s$/.test(base) ? base + ' ' + added : base + added;
+    };
+    r.onerror = e => say(['not-allowed', 'service-not-allowed'].includes(e.error) ? t('dict.denied') : t('dict.error', { e: e.error }), 'warn');
+    r.onend = () => { if (dictee === r) { dictee = null; dicteeUi(); } };
+    try { r.start(); dictee = r; } catch (e) { say(t('dict.error', { e: e.message }), 'warn'); }
+    dicteeUi();
+  }
+  function stopDictee() { if (dictee) { const r = dictee; dictee = null; try { r.stop(); } catch (e) {} dicteeUi(); } }
+  function setupDictee() {
+    $('btn-dictee').hidden = !Recognition;   // Firefox ne gère pas la dictée : pas de bouton
+    $('btn-dictee').onclick = () => dictee ? stopDictee() : startDictee();
+    dicteeUi();
+  }
   function applyMode() {
     const ro = !S.canWrite;
     $('btn-new').hidden = ro;
@@ -1269,6 +1415,11 @@
     $('btn-cancel').onclick = () => showHome();
     $('btn-save').onclick = save;
     $('f-scope').onchange = refreshList;
+    $('btn-doc').onclick = openDoc;
+    $('btn-doc-close').onclick = closeDoc;
+    $('doc').onclick = e => { if (e.target === $('doc')) closeDoc(); };
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('doc').hidden) closeDoc(); });
+    setupDictee();
 
     const qs = new URLSearchParams(location.search);
     // Arrivée depuis un autre exercice avec l'enquête en cours (?enquete=…) : on la reprend après la connexion
@@ -1289,8 +1440,10 @@
     // Session encore ouverte dans cet onglet (après un rechargement, ou en revenant d'un autre exercice)
     const saved = store.get('user'), session = store.get('session');
     if (saved && (session || saved.provider === 'visiteur')) {
+      busy(t('busy.login'));
       try { S.user = saved; S.session = session; await connect(); await attachParticipant(); return await afterLogin({ restore: true }); }
       catch (e) { S.user = null; S.session = null; say(e.message, 'err'); }
+      finally { busyEnd(); }
     }
     showLogin();
   }

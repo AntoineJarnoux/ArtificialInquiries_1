@@ -16,7 +16,7 @@
 //       l'item « Exercice 1 » et ses questions (titres, consigne, exercices liés, traductions).
 // Adresse : https://<projet>.vercel.app/api/omk?path=items&...
 import { verify, owner } from '../lib/session.mjs';
-import { SERVICE, authors, isMe } from '../lib/accounts.mjs';
+import { SERVICE, authors, isMe, accountsOf } from '../lib/accounts.mjs';
 
 const API_URL = 'https://humanum-p8.fr/omk_artificialinquiries/api/';
 const TPL = 'Ex1 ';
@@ -77,7 +77,7 @@ const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLow
 async function checkLinks(d, user, M) {
   const acc = texts(d, 'foaf:account'), svc = texts(d, 'foaf:accountServiceHomepage');
   if ((d['foaf:account'] || d['foaf:accountServiceHomepage']) &&
-      (acc.length !== 1 || svc.length !== 1 || !same(acc[0], user.id) || !same(svc[0], SERVICE[user.p] || ''))) {
+      (acc.length !== 1 || svc.length !== 1 || !accountsOf(user).some(a => same(acc[0], a)) || !same(svc[0], SERVICE[user.p] || ''))) {
     throw new Refus(403, 'un participant ne peut être créé que pour la personne connectée');
   }
   const mine = new Map();
@@ -96,6 +96,18 @@ async function checkLinks(d, user, M) {
     for (const p of ps) ok = ok && await myParticipant(p);
     if (!ok) throw new Refus(403, "on ne peut relier une réponse qu'à une de ses propres enquêtes");
   }
+}
+
+// Participants de cette personne déjà dans la base, tous formats confondus (pour ne jamais créer de doublon)
+async function findMine(user, M) {
+  const q = pairs => omekaJson('items?resource_class_id=' + M.C.Participant + pairs.map(([term, text], i) =>
+    '&property[' + i + '][joiner]=and&property[' + i + '][property]=' + M.P[term] + '&property[' + i + '][type]=eq&property[' + i + '][text]=' + encodeURIComponent(text)).join('')).catch(() => []);
+  const lists = await Promise.all([
+    ...accountsOf(user).map(a => q([['foaf:account', a], ['foaf:accountServiceHomepage', SERVICE[user.p] || '']])),
+    M.P['artinq:identifiant'] && M.P['artinq:fournisseur'] ? q([['artinq:identifiant', user.id], ['artinq:fournisseur', user.p]]) : [],
+    user.p === 'github' && M.P['artinq:compteGithub'] ? q([['artinq:compteGithub', user.id]]) : [],
+  ]);
+  return lists.flat().filter(x => isMe(x, user, M.C.Participant));
 }
 
 // L'item est-il l'exercice 1 (classe Exercice, numéro 1 ou titre « Exercice 1 ») ou une de ses questions ?
@@ -171,9 +183,7 @@ async function checkWrite(method, path, request, user) {
         // Participant commun (format de l'item 381) : seulement le sien, et une seule fois
         if (!d['foaf:account'] || !d['foaf:accountServiceHomepage']) throw new Refus(400, 'foaf:account et foaf:accountServiceHomepage sont obligatoires');
         await checkLinks(d, user, M);
-        const found = await omekaJson('items?resource_class_id=' + M.C.Participant +
-          '&property[0][property]=' + M.P['foaf:account'] + '&property[0][type]=eq&property[0][text]=' + encodeURIComponent(user.id) +
-          '&property[1][joiner]=and&property[1][property]=' + M.P['foaf:accountServiceHomepage'] + '&property[1][type]=eq&property[1][text]=' + encodeURIComponent(SERVICE[user.p]));
+        const found = await findMine(user, M);
         if (found.length) throw new Refus(409, 'ce participant existe déjà (élément ' + found[0]['o:id'] + ')');
       } else if (clsId(d) === M.C.Enquete && M.C.Enquete) {
         if (!resIds(d, 'artinq:hasParticipant').length) throw new Refus(400, 'participant de l\'enquête manquant');
@@ -196,6 +206,17 @@ async function checkWrite(method, path, request, user) {
           await checkLinks(d, user, M);
           return encode(b);
         }
+      }
+      // Son propre participant (quel que soit le format qui l'a créé) : on peut y ajouter foaf:account / service
+      const it = await omekaJson('items/' + id).catch(() => null);
+      if (it && clsId(it) === M.C.Participant && isMe(it, user, M.C.Participant)) {
+        const b = await readBody(request);
+        const d = b.data || {};
+        if ((method === 'PUT' || 'o:resource_class' in d) && clsId(d) !== clsId(it)) throw new Refus(403, 'la classe doit être gardée');
+        if ((method === 'PUT' || 'o:resource_template' in d) && (tplId(d) || null) !== (tplId(it) || null)) throw new Refus(403, 'le modèle doit être gardé');
+        await checkLinks(d, user, M);
+        setCreator(d);
+        return encode(b);
       }
       await mustOwn(id, tag, M);
       const b = await readBody(request);

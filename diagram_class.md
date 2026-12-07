@@ -92,7 +92,7 @@ classDiagram
 
 ## Lecture du diagramme
 
-- Un **Participant** est **commun à tous les exercices de la base** : il est retrouvé par son `compte` (identifiant de connexion) et son `service` (GitHub, Google ou CAS paris 8), au même format que l'item 381 de la base. Si un autre exercice l'a déjà créé, l'exercice 1 le reprend.
+- Un **Participant** est **commun à tous les exercices de la base** : il est retrouvé par son `compte` (identifiant de connexion, ou e-mail Google) et son `service` (GitHub, Google ou CAS paris 8), au même format que l'item 381 de la base, ou par les formats plus anciens (`artinq:fournisseur` + `artinq:identifiant`, `artinq:compteGithub`). S'il existe déjà, l'exercice 1 le reprend ; il n'en crée un que si la personne n'existe nulle part.
 - Une **Enquête** appartient à un participant (format de l'item 380). Elle regroupe les exercices qu'il fait : chaque passation de l'exercice 1 « fait partie » de l'enquête en cours. Un exercice est « fait » dans l'enquête quand un de ses éléments y est relié.
 - Un **Participant** réalise plusieurs **Passations** de l'exercice. C'est ce qui permet de refaire l'exercice à différents moments et de comparer.
 - Un **Exercice** est relié aux **exercices liés** (pour l'exercice 1 : 2.a, 2.b, 3.a, 5 et 11). Son titre, son bloc, sa consigne et ses questions sont dans la base en 15 langues (anglais du vademecum, traduction française, et 13 autres).

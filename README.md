@@ -46,7 +46,12 @@ Une fois connecté, on peut faire l'exercice, relire, modifier et supprimer **se
 
 Le parcours après la connexion :
 
-1. **Participant commun** : la page cherche dans la base le `Participant` de la personne, au même format que l'[item 381](https://humanum-p8.fr/omk_artificialinquiries/admin/item/381) : `foaf:account` = identifiant de connexion, `foaf:accountServiceHomepage` = service (`GitHub`, `Google` ou `CAS paris 8`), titre « identifiant - service ». S'il existe déjà (créé par un autre exercice), elle le reprend ; sinon elle le crée. Les anciens participants « Ex1 Participant » de la même personne reçoivent ces deux propriétés et deviennent son participant commun.
+1. **Participant commun** : la page cherche le `Participant` de la personne dans **tous les formats** de la base, et le reprend s'il existe ; elle n'en crée un que si la personne n'existe nulle part :
+   - format commun de l'[item 381](https://humanum-p8.fr/omk_artificialinquiries/admin/item/381) : `foaf:account` = identifiant de connexion (pour Google : le numéro du compte **ou** l'e-mail, car les exercices n'utilisent pas tous le même), `foaf:accountServiceHomepage` = service (`GitHub`, `Google` ou `CAS paris 8`) ;
+   - ancien format de l'exercice 1 : `artinq:fournisseur` + `artinq:identifiant` (la fiche reçoit alors `foaf:account` et le service, pour que les autres exercices la retrouvent) ;
+   - format de l'exercice 5 : `artinq:compteGithub`.
+
+   Une fiche créée l'est au format commun : titre « identifiant - service ».
 2. **Mes enquêtes** : on choisit une de ses enquêtes ou on en crée une, au même format que l'[item 380](https://humanum-p8.fr/omk_artificialinquiries/admin/item/380) : « Enquête faite par … le jj-mm-aaaa », `artinq:hasParticipant` = son participant.
 3. **Enquête en cours** : la liste de tous les exercices de la base, chacun **fait** ou **à faire** dans cette enquête, avec un lien vers sa page. Les **exercices liés** à l'exercice 1 sont marqués.
 4. **Exercice 1** : chaque passation enregistrée est reliée à l'enquête en cours (`dcterms:isPartOf`).
@@ -87,6 +92,7 @@ Pour que le tableau de l'enquête marque un exercice comme fait, et qu'on passe 
   - chaque élément reçoit `dcterms:creator` = `fournisseur:identifiant` de la personne connectée (par exemple `github:AntoineJarnoux`) ;
   - on ne modifie ou supprime que ses propres éléments (et leurs images) ;
   - `foaf:account`, `artinq:hasParticipant` et `dcterms:isPartOf` ne peuvent désigner que soi-même, son participant et ses enquêtes ;
+  - on ne peut créer un participant que si la personne n'en a aucun, dans aucun format ; on peut ajouter `foaf:account` et le service à sa propre fiche ;
   - seul l'auteur de l'exercice (`EX1_AUTHORS`, par défaut `github:AntoineJarnoux`) peut mettre à jour l'item « Exercice 1 » et ses questions (bouton « Mettre à jour la fiche dans Omeka » sur l'écran de l'enquête : traductions et exercices liés).
 - **Lecture** : sans clé, seulement les éléments publics.
 - **« Se déconnecter »** oublie la session. Après une connexion CAS, la page ferme aussi la session du CAS de Paris 8 (`/cas/logout`).
@@ -104,6 +110,11 @@ Pour que le tableau de l'enquête marque un exercice comme fait, et qu'on passe 
 | Exercices liés | marqués dans le tableau et rappelés sous les réponses (2.a, 2.b, 3.a, 5, 11) |
 | Langues | 15 langues, arabe de droite à gauche |
 | Mes réponses | menu « Afficher » : mes réponses de cette enquête, toutes mes réponses, ou celles de tout le monde (sans bouton Modifier ni Supprimer) |
+| Exercice en cours | en haut : « Enquête : … › Exercice en cours : Exercice 1 — … » ; « Tu es ici » dans le tableau de l'enquête |
+| Traitements longs | fenêtre d'information pendant la connexion, l'enregistrement (avec pourcentage), le chargement des dessins, la suppression, la création d'une enquête |
+| Dictée orale | bouton « Dicter » pour la réponse écrite, dans la langue de la page (Chrome, Edge, Safari ; caché dans Firefox, qui ne le gère pas) |
+| Documentation | bouton « Documentation » : vademecum, ce README, diagramme de classes, fiche de l'exercice dans la base, API Omeka S |
+| Modifier / supprimer | seulement par le participant qui a fait l'exercice (le relais vérifie l'auteur de chaque élément) |
 | CRUD | **C**réer (Faire l'exercice), **R**elire (liste), **M**odifier (redessiner, changer la phrase), **S**upprimer (avec confirmation) |
 
 ## 4. Solutions techniques
@@ -184,14 +195,15 @@ ArtificialInquiries_1/
 
 ## 7. Tests
 
-La page a été testée de bout en bout sur un Omeka S 4.2.1 de test, avec les relais, un faux CAS et un faux GitHub / Google (57 vérifications, plus 6 pour l'adresse Vercel) :
+La page a été testée de bout en bout sur un Omeka S 4.2.1 de test, avec les relais, un faux CAS et un faux GitHub / Google (63 vérifications, plus 6 pour l'adresse Vercel) :
 
 - écran de connexion : GitHub, Google, l'université et le lien « sans compte », aucun champ à remplir ;
 - sans compte : lecture seule de toutes les réponses, rien de créé dans la base ;
 - connexion GitHub, Google et CAS (avec annulation, code refusé, jeton Google d'une autre application) ;
 - Create, Read, Update et Delete (avec les images et les traits), tout étiqueté par le relais ;
 - règles du relais : écriture refusée sans session ou avec une session inventée, hors modèles « Ex1 », pour un participant au nom de quelqu'un d'autre, sur l'item « Exercice », ou sur la réponse (ou l'image) de quelqu'un d'autre ; message clair si la clé n'est pas réglée sur Vercel ;
-- participant commun : créé au format de l'item 381, repris s'il existe déjà (participant CAS créé « par un autre exercice »), ancien « Ex1 Participant » transformé, pas de doublon ;
+- participant commun : repris dans tous les formats (ancien format de l'exercice 1 sans auteur, format de l'exercice 5, fiche Google créée par un autre exercice avec l'e-mail, participant CAS créé « par un autre exercice »), aucune nouvelle fiche dans ces cas, doublon refusé par le relais ;
+- fenêtre d'information pendant l'enregistrement, fil d'Ariane et « Tu es ici », bouton Documentation, dictée orale (avec une fausse reconnaissance vocale) ;
 - enquêtes : création au format de l'item 380, choix, tableau fait / à faire, passation reliée à l'enquête, `?enquete=` d'une autre personne refusé, lien venu d'un autre exercice ;
 - fiche de l'exercice : 15 langues et 5 exercices liés écrits par l'auteur, refusés pour un autre compte ;
 - langues : français par défaut pour un navigateur français, `?lang=en`, arabe de droite à gauche, changement de langue pendant l'exercice ;

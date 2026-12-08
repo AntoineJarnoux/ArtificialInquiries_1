@@ -875,9 +875,12 @@
     return done;
   }
   // Lien vers la page d'un autre exercice, avec l'enquête en cours et la langue
+  // Pages qui refusent les paramètres en plus (6.c répond 400 « query-refused »)
+  const NO_PARAMS = ['nachit.alwaysdata.net'];
   function exoLink(url) {
     try {
       const u = new URL(url);
+      if (NO_PARAMS.includes(u.hostname.toLowerCase())) return u.href;
       if (S.enquete) u.searchParams.set('enquete', S.enquete.id);
       u.searchParams.set('lang', S.lang);
       return u.href;
